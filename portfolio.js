@@ -484,7 +484,9 @@
         <h1 class="heading">About</h1>${ascii()}
         ${ABOUT.intro ? `<p class="about-intro">${esc(ABOUT.intro)}</p>` : ""}
         <p class="about-text">${esc(ABOUT.text)}</p>
-        ${vibes.length ? `<h2 class="sub-heading">Vibe Coding Exercises</h2><p class="about-text">${esc(vibeInfo)}</p><div class="strip vibes" id="vstrip" aria-label="Vibe coding websites. Hover to pause."><div class="strip__track" id="vtrack"></div></div>` : ""}
+        ${vibes.length ? `<h2 class="sub-heading">Vibe Coding Exercises</h2>
+        <div class="strip vibes" id="vstrip" aria-label="Vibe coding websites. Hover to pause."><div class="strip__track" id="vtrack"></div></div>` : ""}
+        <p class="about-text">${esc(vibeInfo)}</p>
         <h2 class="sub-heading">${pk.url ? `<a href="${esc(pk.url)}" target="_blank" rel="noopener">Pecha Kucha&#8599;</a>` : `<span class="is-soon" title="Link coming soon">Pecha Kucha&#8599;</span>`}</h2>
         <p class="about-text pecha-text">${esc(info)}</p>
         <div class="pecha-embed">${ABOUT.pechaEmbed ? `<iframe src="${esc(ABOUT.pechaEmbed)}" title="Pecha Kucha slideshow (live preview)" allow="fullscreen" allowfullscreen loading="lazy"></iframe>` : '<span class="ph">Canva slideshow goes here (FILL IN: pechaEmbed in portfolio-data.js)</span>'}</div>
