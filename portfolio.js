@@ -47,6 +47,7 @@
   // TWEAK HERE:
   const BUZZ = {
     scale: 7,                 // wobble strength in px (try 4 for subtler, 10 for wilder)
+    trembleRadius: 140,       // how far around the cursor the text trembles, px (it fades out gradually with distance)
     speed: 1,                 // 1 = normal; higher = faster shimmer
     glowRadius: 150,          // size of the teal glow around the cursor, px
     glowTrailMs: 1100,        // how long the teal trail takes to fade back to pink
@@ -61,14 +62,14 @@
     particleSizes: [4, 6, 8], // sizes of the square sparkles, px
     particleLifeMs: [250, 600], // how long each sparkle lives (short = they stay right at the text)
     particleDrift: 14,        // how far (px/s) a sparkle slowly creeps away from the text
-    particleJitter: 3,        // how much each sparkle shakes in place, px (this is what adds to the tremble)
+    particleJitter: 1,        // how much each sparkle shakes in place, px (this is what adds to the tremble)
     maxParticles: 240,
     colors: ["#5fe3ff", "#ff5cc0", "#ffffff", "#5fe3ff", "#ff5cc0"],   // sparkle colors
   };
 
   function setupBuzz(el) {
     if (!el || reduced) return;
-    const off = document.getElementById("buzz-off"), disp = document.getElementById("buzz-disp");
+    const off = document.getElementById("buzz-off"), disp = document.getElementById("buzz-disp"), light = document.getElementById("buzz-light");
     const canvas = document.createElement("canvas");
     canvas.setAttribute("aria-hidden", "true");
     canvas.style.cssText = "position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:7";
@@ -88,9 +89,12 @@
       for (let i = 0; i < tn.data.length; i++) { if (tn.data[i] === " ") continue; r.setStart(tn, i); r.setEnd(tn, i + 1); rects.push(r.getBoundingClientRect()); }
     };
     function spawn(n) {
-      if (!rects.length) return;
+      if (!rects.length || !lead) return;
+      const eb = el.getBoundingClientRect(), cx = eb.left + lead.x, cy = eb.top + lead.y, reach = BUZZ.trembleRadius * 1.2;
+      const near = rects.filter(r => Math.hypot(Math.max(r.left - cx, 0, cx - r.right), Math.max(r.top - cy, 0, cy - r.bottom)) < reach);   // sparkles only come off letters near the cursor
+      if (!near.length) return;
       for (let k = 0; k < n && parts.length < BUZZ.maxParticles; k++) {
-        const r = rects[Math.floor(Math.random() * rects.length)];
+        const r = near[Math.floor(Math.random() * near.length)];
         const x = r.left + Math.random() * r.width, y = r.top + r.height * rand(0.1, 0.92), ang = rand(0, 6.2832), sp = rand(0, BUZZ.particleDrift);
         parts.push({ x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, born: performance.now(), life: rand(...BUZZ.particleLifeMs),
           size: pick(BUZZ.particleSizes), color: pick(BUZZ.colors), plus: Math.random() < 0.28, jx: 0, jy: 0, nextJ: 0 });
@@ -157,6 +161,10 @@
         if (!lead) lead = { ...target };
         const k = 1 - Math.pow(1 - BUZZ.glowFollow, dt * 60);
         lead.x += (target.x - lead.x) * k; lead.y += (target.y - lead.y) * k;
+      }
+      if (lead) {                                                         // the tremble spotlight follows the cursor: only the text near it moves
+        light.setAttribute("x", lead.x.toFixed(1)); light.setAttribute("y", lead.y.toFixed(1)); light.setAttribute("z", BUZZ.trembleRadius);
+        light.setAttribute("pointsAtX", lead.x.toFixed(1)); light.setAttribute("pointsAtY", lead.y.toFixed(1));
       }
       paintGlow(now);
       if (hovering) { carry += BUZZ.particlesPerSec * dt; const n = Math.floor(carry); carry -= n; spawn(n); }

@@ -1,4 +1,12 @@
 /* ===================== THEME (edit colors/fonts here) ===================== */
+/* ---- AGRANDIR (secondary font). It is not on Fontshare/Google, so it is loaded from files you add yourself:
+   put  agrandir-regular.woff2  and  agrandir-bold.woff2  (or .otf / .ttf) in a folder  fonts/  next to index.html.
+   Until those files exist the browser just uses the next font in the --font list (Inter), so nothing breaks. ---- */
+@font-face { font-family: "Agrandir"; font-weight: 400; font-style: normal; font-display: swap;
+  src: local("Agrandir Regular"), local("Agrandir-Regular"), url("fonts/agrandir-regular.woff2") format("woff2"), url("fonts/agrandir-regular.otf") format("opentype"), url("fonts/agrandir-regular.ttf") format("truetype"); }
+@font-face { font-family: "Agrandir"; font-weight: 700; font-style: normal; font-display: swap;
+  src: local("Agrandir Bold"), local("Agrandir-Bold"), url("fonts/agrandir-bold.woff2") format("woff2"), url("fonts/agrandir-bold.otf") format("opentype"), url("fonts/agrandir-bold.ttf") format("truetype"); }
+
 :root {
   --bg: #000;
   --text: #f2f2f2;
@@ -7,7 +15,9 @@
   --pink: #f0399d;          /* name + links */
   --pink-hot: #ff5cc0;      /* bright pink for hover */
   /* ---- SECONDARY FONT (body text, buttons). Uncomment ONE line (and its <link> in index.html); comment out the one before it. ---- */
-  --font: "Inter", "Helvetica Neue", Arial, system-ui, sans-serif;
+  --font: "Cabinet Grotesk", "Inter", "Helvetica Neue", Arial, system-ui, sans-serif;
+  /* --font: "Agrandir", "Inter", "Helvetica Neue", Arial, system-ui, sans-serif; */   /* the one before */
+  /* --font: "Inter", "Helvetica Neue", Arial, system-ui, sans-serif; */   /* the previous default */
   /* --font: "Satoshi", "Helvetica Neue", Arial, sans-serif; */
   /* --font: "General Sans", "Helvetica Neue", Arial, sans-serif; */
   /* --font: "Zodiak", Georgia, "Times New Roman", serif; */
@@ -42,35 +52,28 @@ img { display: block; }
 @keyframes pageIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
 /* ===================== PIXEL GLOW (shared) =====================
-   Every hover glow on the site is a faint ring of tiny pink pixels that fades out in 4 hard steps
-   instead of a smooth blur. Tweak: --glow-r (how far it reaches), --glow-op (how strong), --glow-px (dot size). */
-:root { --glow-r: 32px; --glow-op: .95; --glow-rgb: 240,57,157; }
-:is(.pill, .homebtn, .ex-card, .thumb__img, .folder) { position: relative; }
+   Every hover glow on the site is a faint ring of tiny pink pixels that fades out in 4 hard steps instead of a smooth blur.
+   The ring follows each element's rounded corners (--glow-rad = that element's corner radius).
+   Tweak: --glow-r (how far it reaches), --glow-op (how strong). Dot size: the "4px" / "6px" in the mask below. */
+:root { --glow-r: 32px; --glow-op: .95; }
+:is(.pill, .homebtn, .ex-card, .thumb__img, .folder) { position: relative; --glow-rad: 0px; }
+.pill, .homebtn { --glow-rad: 999px; }
+.ex-card { --glow-rad: 22px; }
+.folder { --glow-rad: calc(var(--fw) * .09); }
 .homebtn { position: fixed; }
 :is(.pill, .homebtn, .ex-card, .thumb__img, .folder)::before {
-  content: ""; position: absolute; inset: calc(-1 * var(--glow-r)); padding: var(--glow-r); box-sizing: border-box;
+  content: ""; position: absolute; inset: calc(-1 * var(--glow-r)); border-radius: calc(var(--glow-rad) + var(--glow-r));
   pointer-events: none; opacity: 0; transition: opacity .35s steps(5);
-  background:
-    conic-gradient(from 90deg at 2px 2px, rgba(var(--glow-rgb), 1) 25%, transparent 0) 0 0 / 4px 4px,
-    conic-gradient(from 90deg at 2px 2px, rgba(var(--glow-rgb), .9) 25%, transparent 0) 1px 3px / 6px 6px;
-  -webkit-mask-image:
-    linear-gradient(to bottom, transparent 0 calc(var(--glow-r) * .25), rgba(0,0,0,.45) 0 calc(var(--glow-r) * .5), rgba(0,0,0,.78) 0 calc(var(--glow-r) * .75), #000 0),
-    linear-gradient(to top,    transparent 0 calc(var(--glow-r) * .25), rgba(0,0,0,.45) 0 calc(var(--glow-r) * .5), rgba(0,0,0,.78) 0 calc(var(--glow-r) * .75), #000 0),
-    linear-gradient(to right,  transparent 0 calc(var(--glow-r) * .25), rgba(0,0,0,.45) 0 calc(var(--glow-r) * .5), rgba(0,0,0,.78) 0 calc(var(--glow-r) * .75), #000 0),
-    linear-gradient(to left,   transparent 0 calc(var(--glow-r) * .25), rgba(0,0,0,.45) 0 calc(var(--glow-r) * .5), rgba(0,0,0,.78) 0 calc(var(--glow-r) * .75), #000 0),
-    linear-gradient(#000 0 0), linear-gradient(#000 0 0);
-          mask-image:
-    linear-gradient(to bottom, transparent 0 calc(var(--glow-r) * .25), rgba(0,0,0,.45) 0 calc(var(--glow-r) * .5), rgba(0,0,0,.78) 0 calc(var(--glow-r) * .75), #000 0),
-    linear-gradient(to top,    transparent 0 calc(var(--glow-r) * .25), rgba(0,0,0,.45) 0 calc(var(--glow-r) * .5), rgba(0,0,0,.78) 0 calc(var(--glow-r) * .75), #000 0),
-    linear-gradient(to right,  transparent 0 calc(var(--glow-r) * .25), rgba(0,0,0,.45) 0 calc(var(--glow-r) * .5), rgba(0,0,0,.78) 0 calc(var(--glow-r) * .75), #000 0),
-    linear-gradient(to left,   transparent 0 calc(var(--glow-r) * .25), rgba(0,0,0,.45) 0 calc(var(--glow-r) * .5), rgba(0,0,0,.78) 0 calc(var(--glow-r) * .75), #000 0),
-    linear-gradient(#000 0 0), linear-gradient(#000 0 0);
-  -webkit-mask-clip: border-box, border-box, border-box, border-box, content-box, border-box;
-          mask-clip: border-box, border-box, border-box, border-box, content-box, border-box;
-  -webkit-mask-origin: border-box, border-box, border-box, border-box, content-box, border-box;
-          mask-origin: border-box, border-box, border-box, border-box, content-box, border-box;
-  -webkit-mask-composite: source-in, source-in, source-in, source-in, xor, source-over;   /* 4 fades intersect, then the middle is cut out: a ring only */
-          mask-composite: intersect, intersect, intersect, intersect, exclude, add;
+  /* 4 rounded bands, faint at the outside and strongest next to the element (solid dim pinks, made into dots by the mask) */
+  box-shadow:
+    inset 0 0 0 calc(var(--glow-r) * .25) rgb(48,11,31),
+    inset 0 0 0 calc(var(--glow-r) * .5)  rgb(108,26,70),
+    inset 0 0 0 calc(var(--glow-r) * .75) rgb(187,44,122),
+    inset 0 0 0 var(--glow-r)             rgb(240,57,157);
+  -webkit-mask-image: conic-gradient(from 90deg at 2px 2px, #000 25%, transparent 0), conic-gradient(from 90deg at 2px 2px, rgba(0,0,0,.85) 25%, transparent 0);
+          mask-image: conic-gradient(from 90deg at 2px 2px, #000 25%, transparent 0), conic-gradient(from 90deg at 2px 2px, rgba(0,0,0,.85) 25%, transparent 0);
+  -webkit-mask-size: 4px 4px, 6px 6px; mask-size: 4px 4px, 6px 6px;
+  -webkit-mask-position: 0 0, 1px 3px; mask-position: 0 0, 1px 3px;
 }
 .thumb__img { --glow-r: 28px; }
 .homebtn, .pill { --glow-r: 22px; }
@@ -85,7 +88,7 @@ img { display: block; }
 .homebtn[hidden] { display: none; }
 
 /* ===================== SHARED: headings + scrolling ASCII ===================== */
-.heading { margin: 0; color: var(--cyan); font-weight: 400; font-size: clamp(2rem, 4.2vw, 3.4rem); letter-spacing: .02em; text-transform: uppercase; line-height: 1.1; }
+.heading { margin: 0; color: var(--cyan); font-weight: 400; font-size: clamp(3rem, 5vw, 5.5rem); letter-spacing: .02em; text-transform: uppercase; line-height: 1.1; }
 .ascii { overflow: hidden; white-space: pre; color: var(--cyan); font-size: clamp(1.1rem, 1.8vw, 1.6rem); line-height: 1.4; user-select: none; }
 .ascii__track { display: flex; width: max-content; animation: asciiScroll 80s linear infinite; }
 .ascii__track > span { flex: none; }
