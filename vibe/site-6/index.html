@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>S1GN4L_L0ST</title>
+<style>
+:root{--bg:#0d0a1a;--fg:#ece8ff;--a:#ff2e88;--b:#19f0ff;--c:#ffe14d;--mut:#8a82b3;--line:#2b2450;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme="light"],:root{color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d0a1a;--fg:#ece8ff}}
+:root[data-theme="dark"]{--bg:#0d0a1a;--fg:#ece8ff}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Courier New",ui-monospace,monospace;overflow-x:hidden;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
+body::after{content:"";position:fixed;left:0;right:0;height:14vh;top:-20vh;pointer-events:none;z-index:51;background:linear-gradient(transparent,rgba(25,240,255,.12),transparent);animation:roll 6s linear infinite}
+@keyframes roll{to{top:120vh}}
+body.hit{filter:hue-rotate(90deg) saturate(2.2);transform:translateX(6px) skewX(-2deg)}
+body.hit2{filter:invert(1) hue-rotate(180deg);}
+.wrap{max-width:900px;margin:0 auto;padding:24px 20px 120px;position:relative;z-index:2}
+nav{display:flex;flex-wrap:wrap;gap:18px;border-bottom:1px dashed var(--line);padding-bottom:12px;font-size:14px}
+nav a,.lnk{color:var(--b);text-decoration:underline wavy var(--a);cursor:pointer}
+nav a.dead{text-decoration:line-through;color:var(--mut)}
+nav a.dodge{display:inline-block;transition:transform .12s}
+h1{font:900 clamp(44px,13vw,132px)/.9 Impact,"Arial Black",sans-serif;letter-spacing:-.02em;margin:48px 0 8px;position:relative;text-transform:uppercase}
+.gl{position:relative;display:inline-block}
+.gl::before,.gl::after{content:attr(data-t);position:absolute;left:0;top:0;width:100%;overflow:hidden}
+.gl::before{color:var(--a);transform:translate(-4px,0);clip-path:inset(0 0 60% 0);animation:g1 2.3s steps(1) infinite;mix-blend-mode:screen}
+.gl::after{color:var(--b);transform:translate(4px,0);clip-path:inset(60% 0 0 0);animation:g2 1.7s steps(1) infinite;mix-blend-mode:screen}
+@keyframes g1{0%{clip-path:inset(5% 0 80% 0);transform:translate(-5px,0)}10%{clip-path:inset(40% 0 30% 0);transform:translate(6px,-2px)}20%{clip-path:inset(70% 0 5% 0);transform:translate(-3px,1px)}30%{clip-path:inset(0 0 90% 0);transform:translate(0)}45%{clip-path:inset(20% 0 55% 0);transform:translate(-8px,0)}60%{clip-path:inset(85% 0 0 0);transform:translate(5px,0)}75%{clip-path:inset(30% 0 40% 0);transform:translate(-2px,3px)}100%{clip-path:inset(5% 0 80% 0)}}
+@keyframes g2{0%{clip-path:inset(60% 0 10% 0);transform:translate(5px,0)}15%{clip-path:inset(10% 0 70% 0);transform:translate(-6px,2px)}35%{clip-path:inset(50% 0 20% 0);transform:translate(4px,0)}50%{clip-path:inset(80% 0 0 0);transform:translate(-5px,-1px)}70%{clip-path:inset(0 0 85% 0);transform:translate(7px,0)}100%{clip-path:inset(60% 0 10% 0)}}
+.main-t{animation:jit 3.1s steps(1) infinite}
+@keyframes jit{0%,92%,100%{transform:none}93%{transform:translate(-10px,2px) skewX(8deg)}94%{transform:translate(12px,-3px) skewX(-10deg)}95%{transform:translate(-4px,0)}96%{transform:none}}
+.sub{color:var(--mut);max-width:60ch}
+.tag{display:inline-block;background:var(--c);color:#000;padding:0 8px;font-weight:700;transform:rotate(-2deg)}
+section{margin-top:72px;position:relative}
+h2{font:900 clamp(26px,6vw,44px)/1 Impact,"Arial Black",sans-serif;text-transform:uppercase;margin:0 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+figure{margin:0;border:1px solid var(--line);padding:10px;background:rgba(255,255,255,.03)}
+figure img{display:block;width:100%;height:170px;background:repeating-linear-gradient(45deg,#1a1535 0 10px,#241c48 10px 20px);color:var(--a);font-size:13px;object-fit:cover;overflow:hidden}
+figcaption{font-size:12px;color:var(--mut);margin-top:8px}
+.bar{height:6px;background:var(--line);margin:10px 0}
+.bar i{display:block;height:100%;width:37%;background:var(--a);animation:ld 4s steps(7) infinite}
+@keyframes ld{0%{width:4%}40%{width:68%}41%{width:12%}80%{width:91%}81%{width:37%}100%{width:37%}}
+.box{border:1px solid var(--a);padding:16px;position:relative}
+.box::before{content:"";position:absolute;inset:-6px 6px 6px -6px;border:1px solid var(--b);z-index:-1}
+button{font:inherit;background:var(--a);color:#000;border:0;padding:10px 18px;font-weight:700;cursor:pointer;box-shadow:4px 4px 0 var(--b)}
+button:active{transform:translate(4px,4px);box-shadow:none}
+button:focus-visible,a:focus-visible{outline:2px solid var(--c);outline-offset:3px}
+.fl{position:fixed;z-index:3;pointer-events:none;white-space:nowrap;font-weight:700;opacity:.55;animation:drift linear infinite}
+@keyframes drift{from{transform:translate(var(--x0),var(--y0)) rotate(var(--r0))}to{transform:translate(var(--x1),var(--y1)) rotate(var(--r1))}}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#000;border:2px solid var(--a);color:var(--a);padding:10px 16px;z-index:60;display:none;max-width:90vw;font-size:14px}
+.tear{position:fixed;left:0;right:0;z-index:49;pointer-events:none;background:var(--b);mix-blend-mode:difference;display:none}
+.cnt{color:var(--c)}
+footer{margin-top:80px;border-top:1px dashed var(--line);padding-top:16px;color:var(--mut);font-size:13px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.fl{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+ <a href="#" data-dead="404: /home not found">H0ME</a>
+ <a href="#feed">FEED</a>
+ <a href="#" class="dodge" data-dodge>AB0UT (try me)</a>
+ <a href="#" class="dead" data-dead="410: page deleted by itself">ARCH1VE</a>
+ <a href="https://this-domain-does-not-exist.invalid/" target="_blank" rel="noopener">C0NTACT</a>
+ <a href="#" data-dead="ERR_CONNECTION_REFUSED: nobody is home">L0G1N</a>
+</nav>
+
+<h1><span class="gl main-t" data-t="SIGNAL LOST">SIGNAL LOST</span></h1>
+<p class="sub" data-scr>This page was working a minute ago. Now parts of it are missing, other parts are in the wrong place, and the links are lying to you. Please stay calm. Please do not refresh. <span class="tag">DO REFRESH</span></p>
+<p><button id="fix">Fix the page</button> <span class="lnk" id="hit">trigger glitch</span></p>
+<p class="cnt">corrupted bytes: <span id="bytes">0</span> / ???</p>
+
+<section id="feed">
+<h2><span class="gl" data-t="Latest transmissions">Latest transmissions</span></h2>
+<div class="grid">
+ <figure><img src="/assets/img/transmission_01.png" alt="[IMG_0x01: failed to load]" width="300" height="170"><figcaption data-scr>Fig. 1: a photo of something. Probably.</figcaption></figure>
+ <figure><img src="https://static.invalid/cdn/tower.jpg" alt="[404: tower.jpg missing]" width="300" height="170"><figcaption data-scr>Fig. 2: the tower, before it left.</figcaption></figure>
+ <figure><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA" alt="[CORRUPT: png header truncated]" width="300" height="170"><figcaption data-scr>Fig. 3: half a picture.</figcaption></figure>
+</div>
+</section>
+
+<section>
+<h2><span class="gl" data-t="Status">Status</span></h2>
+<div class="box">
+ <p data-scr>Uplink stability</p><div class="bar"><i></i></div>
+ <p data-scr>Reading data from <a href="#" class="lnk" data-dead="404: /sector-7 moved to /sector-7-final-v2">sector 7</a>, which may or may not exist. Last seen near <a href="#" class="lnk" data-dead="500: sector-9 is thinking about it">sector 9</a>. Full report at <a href="#" class="lnk" data-dead="TypeError: report is not a function">report.pdf</a>.</p>
+</div>
+</section>
+
+<section>
+<h2><span class="gl" data-t="Messages">Messages</span></h2>
+<p data-scr>"hello? is this thing on?" &mdash; user_00FF</p>
+<p data-scr>"the text keeps moving when I read it" &mdash; user_0A3C</p>
+<p data-scr>"I clicked every link and none of them went anywhere" &mdash; user_9B21</p>
+</section>
+
+<footer data-scr>&copy; 20&#9618;&#9618; S1GN4L CORP. All rights reserved. Some rights misplaced. <a href="#" class="lnk" data-dead="404: terms.html">Terms</a> / <a href="#" class="lnk" data-dead="404: privacy.html">Privacy</a></footer>
+</div>
+<div id="toast"></div>
+<div class="tear" id="tear"></div>
+
+<script>
+(function(){
+var CH="!<>-_\\/[]{}=+*^?#%$@01";
+var rm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function $(s){return document.querySelector(s)}
+function all(s){return [].slice.call(document.querySelectorAll(s))}
+function rnd(a,b){return a+Math.random()*(b-a)}
+
+// text scramble
+function scramble(el){
+  if(el._busy||rm)return;el._busy=1;
+  var nodes=[],w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
+  while(w.nextNode())if(w.currentNode.nodeValue.trim())nodes.push(w.currentNode);
+  var orig=nodes.map(function(n){return n.nodeValue});
+  var f=0,max=14;
+  var t=setInterval(function(){
+    f++;
+    nodes.forEach(function(n,i){
+      var o=orig[i],p=f/max,out="";
+      for(var k=0;k<o.length;k++){
+        out+=(o[k]===" "||Math.random()<p)?o[k]:CH[Math.floor(Math.random()*CH.length)];
+      }
+      n.nodeValue=out;
+    });
+    if(f>=max){clearInterval(t);nodes.forEach(function(n,i){n.nodeValue=orig[i]});el._busy=0}
+  },45);
+}
+var scr=all("[data-scr]");
+setInterval(function(){scramble(scr[Math.floor(Math.random()*scr.length)])},1400);
+scr.forEach(function(e){e.addEventListener("mouseenter",function(){scramble(e)})});
+
+// wandering floating words
+var words=["ERR0R","n0 s1gnal","0xDEADBEEF","undefined","NaN","re_connect","\u2588\u2588\u2588\u2588","null","?????","404","help","LOADING...","segfault","~~~~","hello?","buffer overflow"];
+var cols=["var(--a)","var(--b)","var(--c)","var(--fg)"];
+words.forEach(function(wd){
+  var d=document.createElement("div");d.className="fl";d.textContent=wd;
+  var W=innerWidth,H=innerHeight;
+  d.style.cssText="left:0;top:0;font-size:"+rnd(12,40)+"px;color:"+cols[Math.floor(rnd(0,4))]+";animation-duration:"+rnd(9,26)+"s;animation-direction:alternate;animation-delay:-"+rnd(0,20)+"s;"+
+   "--x0:"+rnd(-50,W)+"px;--y0:"+rnd(0,H)+"px;--x1:"+rnd(-50,W)+"px;--y1:"+rnd(0,H)+"px;--r0:"+rnd(-30,30)+"deg;--r1:"+rnd(-30,30)+"deg";
+  document.body.appendChild(d);
+});
+
+// full-page hits
+function hit(){
+  if(rm)return;
+  var cls=Math.random()<.3?"hit2":"hit";
+  document.body.classList.add(cls);
+  var t=$("#tear");t.style.display="block";t.style.top=rnd(0,90)+"vh";t.style.height=rnd(4,60)+"px";
+  setTimeout(function(){document.body.classList.remove("hit","hit2");t.style.display="none"},rnd(70,200));
+}
+(function loop(){setTimeout(function(){hit();if(Math.random()<.4)setTimeout(hit,140);loop()},rnd(1800,5200))})();
+$("#hit").onclick=function(){hit();setTimeout(hit,150);setTimeout(hit,300)};
+
+// random element jolts
+setInterval(function(){
+  if(rm)return;
+  var els=all("h2,figure,.box,p,nav a");
+  var e=els[Math.floor(Math.random()*els.length)];if(!e)return;
+  var o=e.style.transform;
+  e.style.transform="translate("+rnd(-14,14)+"px,"+rnd(-4,4)+"px) skewX("+rnd(-12,12)+"deg)";
+  setTimeout(function(){e.style.transform=o},rnd(60,160));
+},700);
+
+// tab title glitch
+var title="S1GN4L_L0ST";
+setInterval(function(){
+  var s="";for(var i=0;i<title.length;i++)s+=Math.random()<.25?CH[Math.floor(Math.random()*CH.length)]:title[i];
+  document.title=s;
+},900);
+
+// byte counter
+var by=0,bEl=$("#bytes");
+setInterval(function(){by+=Math.floor(rnd(1,999));if(Math.random()<.15)by=Math.floor(by/3);bEl.textContent=by.toString(16).toUpperCase()},300);
+
+// broken links
+var tt;
+function toast(m){var t=$("#toast");t.textContent="\u26A0 "+m;t.style.display="block";clearTimeout(tt);tt=setTimeout(function(){t.style.display="none"},2400);hit()}
+all("[data-dead]").forEach(function(a){a.addEventListener("click",function(e){e.preventDefault();toast(a.getAttribute("data-dead"))})});
+var dd=$("[data-dodge]");
+dd.addEventListener("click",function(e){e.preventDefault();toast("403: you were too slow")});
+function dodge(){dd.style.transform="translate("+rnd(-90,90)+"px,"+rnd(-20,20)+"px) rotate("+rnd(-15,15)+"deg)"}
+dd.addEventListener("mouseenter",dodge);dd.addEventListener("touchstart",dodge,{passive:true});
+
+// fix button never fixes
+var msgs=["Fixing... 12%","Fixing... 99%","Fixing... 3%","Fix failed successfully","Have you tried turning the page off and on again?","Error: fix is also broken"];
+var mi=0;
+$("#fix").onclick=function(){this.textContent=msgs[mi++%msgs.length];toast("fix.exe has stopped responding");};
+
+// broken images flicker alt text
+all("img").forEach(function(im){im.addEventListener("error",function(){im.style.filter="none"});
+  setInterval(function(){if(rm)return;im.style.transform="translateX("+(Math.random()<.2?rnd(-10,10):0)+"px)";im.style.filter=Math.random()<.15?"hue-rotate("+rnd(0,360)+"deg) contrast(2)":"none"},300)});
+})();
+</script>
+</body>
+</html>

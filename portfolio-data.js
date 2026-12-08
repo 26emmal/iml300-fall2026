@@ -56,11 +56,11 @@ const PROJECTS = [
 //   url   = <<< FILL IN >>> where "try now" goes (copy from your old index.html). "" shows a dashed, unclickable pill.
 // Add or remove entries freely.
 const EXERCISES = [
-  { title: "Face",        desc: "short description of this exercise (FILL IN)", thumb: "assets/ex-face.jpg",        url: "" },
-  { title: "Brush Tool",  desc: "short description of this exercise (FILL IN)", thumb: "assets/ex-brush-tool.jpg",  url: "" },
-  { title: "For Loops",   desc: "short description of this exercise (FILL IN)", thumb: "assets/ex-for-loops.jpg",   url: "" },
-  { title: "Music Video", desc: "short description of this exercise (FILL IN)", thumb: "assets/ex-music-video.jpg", url: "" },
-  { title: "Exercise 5",  desc: "short description of this exercise (FILL IN)", thumb: "assets/ex-5.jpg",           url: "" },   // <<< FILL IN >>> title too
+  { title: "Face",        desc: "short description of this exercise (FILL IN)", thumb: "assets/ex-face.jpg",        url: "https://editor.p5js.org/emmali-maroon/full/vf0ZjXltB" },
+  { title: "Brush Tool",  desc: "short description of this exercise (FILL IN)", thumb: "assets/ex-brush-tool.jpg",  url: "https://editor.p5js.org/emmali-maroon/full/6o1qvIqEo" },
+  { title: "For Loops",   desc: "short description of this exercise (FILL IN)", thumb: "assets/ex-for-loops.jpg",   url: "https://editor.p5js.org/emmali-maroon/full/IKA5WsC-u" },
+  { title: "Music Video", desc: "short description of this exercise (FILL IN)", thumb: "assets/ex-music-video.jpg", url: "https://editor.p5js.org/emmali-maroon/full/YaBuj3hgQ" },
+  { title: "Exercise 5",  desc: "short description of this exercise (FILL IN)", thumb: "assets/ex-5.jpg",           url: "https://editor.p5js.org/emmali-maroon/full/nB1WwhKc_" },   // <<< FILL IN >>> title too
 ];
 
 // ABOUT PAGE
@@ -74,13 +74,13 @@ const ABOUT = {
 // <<< PLACEHOLDER TITLE >>> this is the big title at the top of every vibe coding page (it replaces "About" there). Change it!
 const VIBE_PAGE_TITLE = "Vibe Coding Websites";
 const VIBES = [
-  { title: "1: RPG Site", desc: "Short paragraph about this website (FILL IN)", thumb: "assets/vibe-1.jpg", url: "" },   // <<< FILL IN >>> title, desc, url
-  { title: "2: Witchcraft Journal", desc: "Short paragraph about this website (FILL IN)", thumb: "assets/vibe-2.jpg", url: "" },
-  { title: "3: Site That Ages", desc: "Short paragraph about this website (FILL IN)", thumb: "assets/vibe-3.jpg", url: "" },
-  { title: "4: Surveillance", desc: "Short paragraph about this website (FILL IN)", thumb: "assets/vibe-4.jpg", url: "" },
-  { title: "5: Minorities in Tech", desc: "Short paragraph about this website (FILL IN)", thumb: "assets/vibe-5.jpg", url: "" },
-  { title: "6: Glitchy Site", desc: "Short paragraph about this website (FILL IN)", thumb: "assets/vibe-6.jpg", url: "" },
-  { title: "7: Dyslexic PDF Converter", desc: "Short paragraph about this website (FILL IN)", thumb: "assets/vibe-7.jpg", url: "" },
-  { title: "8: Social Judgments", desc: "Short paragraph about this website (FILL IN)", thumb: "assets/vibe-8.jpg", url: "" },
+  { title: "1: RPG Site", desc: "I prompted claude.ai to make a retro video game-themed guide website for fans of retro RPG fantasy video games, with sections covering topics like leveling, needed items, and more. It utilized a pixellated style and font with its graphics.", thumb: "assets/vibe-1.jpg", url: "vibe/site-1/index.html" },   // <<< FILL IN >>> title, desc, url
+  { title: "2: Witchcraft Journal", desc: "I prompted claude.ai to make a voodoo doll / 'Death Note' inspired site where users could make malicious choices and endanger others by entering their information into the site. This concept was inspired by the 'Desktopization of War' reading in which weapon/war interfaces pose the risk of being gamified or desktopified, desensitizing users to the deadliness of these tools and the real deaths that they have caused. My site was meant to serve the same purpose in that real harm could be brought to others with a few simple button clicks or just by entering peoples information into the site. However, Claude's guidelines made the end result into more of a journaling/venting site with a spooky aesthetic.", thumb: "assets/vibe-2.jpg", url: "vibe/site-2/index.html" },
+  { title: "3: Site That Ages", desc: "Inspired by Maya Man's websites that constantly update over time, I prompted Claude to create a constantly updating website that erodes/grows old + forms wrinkles, grow moss and plants and gets moldy / rusts over time, just any signs of age. it also constantly updates with messages just talking to itself about mudnane subjects like the weather that type across the screen and layer over each other. also add an option to clean the site by wiping everything blank, but the signs of growth/change will build up again over time", thumb: "assets/vibe-3.jpg", url: "vibe/site-3/index.html" },
+  { title: "4: Surveillance", desc: "I prompted claude to create a surveillance site that mimics the instagram formatting, except instead of likes, it shows number of views, and the photo is footage / image capture of the chosen person from the nearest public surveillance camera.", thumb: "assets/vibe-4.jpg", url: "vibe/site-4/index.html" },
+  { title: "5: Minorities in Tech", desc: "Inspired by readings about the overlooked/invisible sacrifices made to create tech, I created this site highlighting the contributions of minorities such as people of color, LGBTQ+ individuals and women in the 20th century to the computer hardware and programming technology of today.", thumb: "assets/vibe-5.jpg", url: "vibe/site-5/index.html" },
+  { title: "6: Glitchy Site", desc: "Inspired by the Glitch Studies Manifesto, I created this glitchy and broken website using Claude that features moving and glitchy text, glitch effects, and broken links and images. ", thumb: "assets/vibe-6.jpg", url: "vibe/site-6/index.html" },
+  { title: "7: Dyslexic PDF Converter", desc: "Inspired by readings about designing websites for accessibility, I created this website using Claude that allows people with dyslexia to upload PDFs and other text items, and the site converts the pdf text into a more readable font and format. The site itself uses more symbols and easy-to-read font to make the process of using the site itself easy. It features clean fonts for increased readability. ", thumb: "assets/vibe-7.jpg", url: "vibe/site-7/index.html" },
+  { title: "8: Social Judgments", desc: "Inspired by the reading about racist LAPD algorithms, I asked Claude to generate a website where the user can upload a picture and the site will spit out some generalizations / assumptions / stereotypes about the person based on the image uploaded, as a commentary on appearance based assumptions.", thumb: "assets/vibe-8.jpg", url: "vibe/site-8/index.html" },
   /*{ title: "Vibe Site 9 (PLACEHOLDER)", desc: "Short paragraph about this website (FILL IN)", thumb: "assets/portfolio/vibe-9.jpg", url: "" },*/
 ];

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Built by Them: the people behind the tech you use</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f6fb;--surface:#fff;--ink:#141a3d;--muted:#555c7e;--line:#d9dcec;
+  --women:#c2185b;--black:#6d4c1f;--lgbtq:#5b3fd1;--disabled:#00796b;
+  --accent:#2f3dd1;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e1230;--surface:#171c42;--ink:#eef0ff;--muted:#a6acd0;--line:#2c3363;
+  --women:#ff7fb0;--black:#e0b06c;--lgbtq:#a995ff;--disabled:#5fd6c4;--accent:#8c97ff}}
+:root[data-theme="dark"]{--bg:#0e1230;--surface:#171c42;--ink:#eef0ff;--muted:#a6acd0;--line:#2c3363;
+  --women:#ff7fb0;--black:#e0b06c;--lgbtq:#a995ff;--disabled:#5fd6c4;--accent:#8c97ff}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.6 "Instrument Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque","Instrument Sans",system-ui,sans-serif;line-height:1.1;margin:0}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header.hero{padding:56px 0 28px}
+h1{font-size:clamp(2.2rem,6.5vw,4.4rem);font-weight:800;letter-spacing:-.02em;max-width:15ch}
+.lede{max-width:60ch;color:var(--muted);font-size:1.1rem;margin:18px 0 0}
+.trace{margin-top:28px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--muted);font-size:.95rem}
+.trace span.t{background:var(--surface);border:1px solid var(--line);padding:4px 10px;border-radius:999px}
+.trace b{color:var(--accent)}
+.controls{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:12px 0;border-bottom:1px solid var(--line)}
+.controls .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input[type=search]{flex:1 1 220px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 14px;border-radius:999px;font:500 .92rem "Instrument Sans",sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.count{color:var(--muted);font-size:.9rem;margin:18px 0 6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;padding-bottom:40px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.card .tech{font-size:1.45rem;font-weight:700;letter-spacing:-.01em}
+.card .who{font-weight:600}
+.card .yrs{color:var(--muted);font-weight:400;font-size:.9rem}
+.card p{margin:0;color:var(--muted)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}
+.tag{font-size:.8rem;font-weight:600;padding:2px 9px;border-radius:999px;border:1.5px solid currentColor}
+.tag.Women{color:var(--women)}.tag.Black{color:var(--black)}.tag.LGBTQ{color:var(--lgbtq)}.tag.Disabled{color:var(--disabled)}
+.empty{padding:40px 0;color:var(--muted)}
+.note{border-top:1px solid var(--line);padding:32px 0 56px;color:var(--muted);max-width:70ch}
+.note h2{font-size:1.4rem;color:var(--ink);margin-bottom:10px}
+.note p{margin:0 0 12px}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+  <h1>The tech you use was built by more people than you were told.</h1>
+  <p class="lede">Women, Black technologists, LGBTQ+ people, and disabled people designed the languages, networks, chips, and maps behind your phone. Here is who they are and what they made.</p>
+  <div class="trace" aria-label="Examples of technology and its creators">
+    <span class="t">Your phone's chip</span><b>from</b><span class="t">Sophie Wilson</span>
+    <span class="t">The internet itself</span><b>from</b><span class="t">Vint Cerf</span>
+    <span class="t">Your maps app</span><b>from</b><span class="t">Gladys West</span>
+  </div>
+</div></header>
+
+<div class="controls"><div class="wrap">
+  <input type="search" id="q" placeholder="Search a technology or a name" aria-label="Search">
+  <button class="chip" data-f="Women" aria-pressed="false">Women</button>
+  <button class="chip" data-f="Black" aria-pressed="false">Black</button>
+  <button class="chip" data-f="LGBTQ" aria-pressed="false">LGBTQ+</button>
+  <button class="chip" data-f="Disabled" aria-pressed="false">Disabled</button>
+</div></div>
+
+<main class="wrap">
+  <p class="count" id="count" aria-live="polite"></p>
+  <div class="grid" id="grid"></div>
+  <p class="empty" id="empty" hidden>No matches. Clear the search or turn off a filter.</p>
+
+  <section class="note">
+    <h2>About this list</h2>
+    <p>It is a starting point, not a complete record. Thousands of people have shaped computing, and many were never credited.</p>
+    <p>Identity tags reflect what people have said publicly about themselves or what is well documented. Neurodivergent technologists are part of this story too, but many never shared a diagnosis, so none are tagged here rather than guessing. Entries are short summaries; look up each name to read more and check details.</p>
+  </section>
+</main>
+
+<script>
+const P=[
+{n:"Ada Lovelace",y:"1815–1852",t:"Programming",d:"Her 1843 notes on Babbage's Analytical Engine included a step-by-step method for computing Bernoulli numbers, widely regarded as the first published computer program.",g:["Women"]},
+{n:"Hedy Lamarr",y:"1914–2000",t:"Wireless spread-spectrum ideas",d:"An actress and inventor who, with composer George Antheil, patented a frequency-hopping signal system in 1942. Related concepts underpin modern wireless communication.",g:["Women"]},
+{n:"Alan Turing",y:"1912–1954",t:"The idea of the computer",d:"Defined computation with the Turing machine in 1936 and helped break Enigma ciphers in WWII. He was prosecuted in 1952 for being gay and received a posthumous pardon in 2013.",g:["LGBTQ"]},
+{n:"Grace Hopper",y:"1906–1992",t:"Compilers and COBOL",d:"Built an early compiler (A-0) in 1952, pushed for programming in human-readable language, and her work shaped COBOL, which still runs banking systems.",g:["Women"]},
+{n:"Katherine Johnson",y:"1918–2020",t:"Spaceflight trajectories",d:"A NASA mathematician who calculated trajectories for Mercury and Apollo missions, working as a human computer in a segregated era.",g:["Women","Black"]},
+{n:"Dorothy Vaughan",y:"1910–2008",t:"FORTRAN at NASA",d:"Led NASA's West Area Computing unit, then taught herself and her team FORTRAN as electronic computers replaced human ones.",g:["Women","Black"]},
+{n:"Margaret Hamilton",y:"b. 1936",t:"Apollo flight software",d:"Led the MIT team that wrote onboard software for the Apollo guidance computer and helped establish the term \"software engineering.\"",g:["Women"]},
+{n:"Gladys West",y:"b. 1930",t:"GPS accuracy",d:"A mathematician whose precise models of Earth's shape, built from satellite data for the U.S. Navy, laid groundwork for GPS.",g:["Women","Black"]},
+{n:"Karen Spärck Jones",y:"1935–2007",t:"Search engine ranking",d:"Introduced inverse document frequency in 1972, a method for weighting search terms that still underlies how search results are ranked.",g:["Women"]},
+{n:"Elizabeth Feinler",y:"b. 1931",t:"Domain names (.com, .org)",d:"Led the Network Information Center at SRI, whose team created the naming system that gave us .com, .edu, .gov, .org, .mil and .net.",g:["Women"]},
+{n:"Vint Cerf",y:"b. 1943",t:"TCP/IP, the internet's protocols",d:"Co-designed TCP/IP with Bob Kahn. He has been hard of hearing since childhood and has long advocated for accessibility.",g:["Disabled"]},
+{n:"Radia Perlman",y:"b. 1951",t:"Spanning Tree Protocol",d:"Invented the algorithm that lets Ethernet networks with redundant links avoid endless loops, a core piece of how local networks work.",g:["Women"]},
+{n:"Lynn Conway",y:"1938–2024",t:"Modern chip design",d:"Co-authored the Mead-Conway VLSI methods that made custom chip design teachable, and earlier did pioneering IBM work on instruction scheduling. She was a trans woman and a leading advocate.",g:["Women","LGBTQ"]},
+{n:"Sophie Wilson",y:"b. 1957",t:"ARM processors in your phone",d:"Designed the original ARM instruction set, the architecture now found in most smartphones. She is a trans woman.",g:["Women","LGBTQ"]},
+{n:"Jerry Lawson",y:"1940–2011",t:"Swappable game cartridges",d:"Led the Fairchild Channel F engineering team, which released a home console with interchangeable game cartridges in 1976.",g:["Black"]},
+{n:"Mark Dean",y:"b. 1957",t:"The IBM PC and fast chips",d:"An IBM engineer who co-developed the original IBM PC's architecture, including the ISA bus, and later led the team behind the first gigahertz processor chip.",g:["Black"]}
+];
+const active=new Set();const $=id=>document.getElementById(id);
+const label={Women:"Woman",Black:"Black",LGBTQ:"LGBTQ+",Disabled:"Disabled"};
+function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function render(){
+  const q=$("q").value.trim().toLowerCase();
+  const list=P.filter(p=>[...active].every(f=>p.g.includes(f))&&(!q||(p.n+p.t+p.d).toLowerCase().includes(q)));
+  $("grid").innerHTML=list.map(p=>`<article class="card"><h3 class="tech">${esc(p.t)}</h3>
+    <div class="who">${esc(p.n)} <span class="yrs">${esc(p.y)}</span></div><p>${esc(p.d)}</p>
+    <div class="tags">${p.g.map(g=>`<span class="tag ${g}">${label[g]}</span>`).join("")}</div></article>`).join("");
+  $("count").textContent=`Showing ${list.length} of ${P.length} people`;
+  $("empty").hidden=list.length>0;
+}
+document.querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>{
+  const f=b.dataset.f;active.has(f)?active.delete(f):active.add(f);
+  b.setAttribute("aria-pressed",active.has(f));render();}));
+$("q").addEventListener("input",render);render();
+</script>
+</body>
+</html>

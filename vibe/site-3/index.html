@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>a page that ages</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Cutive+Mono&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper-1: #eee6d3;
+    --paper-2: #e2d7bd;
+    --ink: #2c2620;
+    --ink-soft: #4a4038;
+    --rust-1: #9a5027;
+    --rust-2: #6e3719;
+    --moss-1: #52683c;
+    --moss-2: #34461f;
+    --mold: #33362a;
+    --brass: #8a7550;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0; padding:0; width:100%; height:100%;
+    background:var(--paper-1);
+    overflow:hidden;
+    font-family:'Cutive Mono', 'Courier New', monospace;
+  }
+  #stage{
+    position:fixed; inset:0;
+    width:100%; height:100%;
+  }
+  canvas{
+    position:absolute; inset:0;
+    width:100%; height:100%;
+    display:block;
+  }
+  #talk{
+    position:absolute; inset:0;
+    pointer-events:none;
+    overflow:hidden;
+  }
+  .msg{
+    position:absolute;
+    font-family:'Special Elite', 'Cutive Mono', monospace;
+    color:var(--ink-soft);
+    white-space:pre;
+    letter-spacing:0.3px;
+    text-shadow:0 0 1px rgba(44,38,32,0.15);
+    will-change:opacity, transform;
+  }
+  #hud{
+    position:fixed;
+    top:18px; left:18px;
+    z-index:10;
+    display:flex;
+    align-items:center;
+    gap:14px;
+    font-family:'Cutive Mono', monospace;
+    color:var(--ink-soft);
+    font-size:12px;
+    letter-spacing:0.5px;
+    mix-blend-mode:multiply;
+  }
+  #age-label{
+    opacity:0.65;
+    min-width:150px;
+  }
+  #clean-btn{
+    appearance:none;
+    border:1px solid rgba(44,38,32,0.35);
+    background:rgba(255,252,244,0.35);
+    color:var(--ink-soft);
+    font-family:'Cutive Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.5px;
+    padding:7px 12px;
+    cursor:pointer;
+    border-radius:2px;
+    backdrop-filter: blur(1px);
+    transition: background 0.2s ease, opacity 0.2s ease;
+  }
+  #clean-btn:hover{
+    background:rgba(255,252,244,0.7);
+  }
+  #clean-btn:active{
+    background:rgba(255,252,244,0.95);
+  }
+  #hud.faded{
+    opacity:0.35;
+  }
+  @media (prefers-reduced-motion: reduce){
+    .msg{ transition:none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div id="hud">
+  <button id="clean-btn" title="wipe it clean — it will start aging again immediately">wipe clean</button>
+  <span id="age-label">age: 0s</span>
+</div>
+
+<div id="stage">
+  <canvas id="base"></canvas>
+  <canvas id="growth"></canvas>
+  <div id="talk"></div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---------- setup ----------
+  const baseCanvas = document.getElementById('base');
+  const growthCanvas = document.getElementById('growth');
+  const bctx = baseCanvas.getContext('2d');
+  const gctx = growthCanvas.getContext('2d');
+  const talkLayer = document.getElementById('talk');
+  const ageLabel = document.getElementById('age-label');
+  const cleanBtn = document.getElementById('clean-btn');
+
+  let W = 0, H = 0, DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+  function resize(){
+    W = window.innerWidth;
+    H = window.innerHeight;
+    [baseCanvas, growthCanvas].forEach(c=>{
+      c.width = W * DPR;
+      c.height = H * DPR;
+      c.style.width = W+'px';
+      c.style.height = H+'px';
+    });
+    bctx.setTransform(DPR,0,0,DPR,0,0);
+    gctx.setTransform(DPR,0,0,DPR,0,0);
+    drawBase();
+  }
+
+  function rand(a,b){ return a + Math.random()*(b-a); }
+  function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+  function clamp(v,lo,hi){ return Math.max(lo, Math.min(hi, v)); }
+
+  // ---------- time / age state ----------
+  let ageSeconds = 0;          // total lifetime of the page (never resets)
+  let sinceClean = 0;          // seconds since last wipe — drives visible decay
+  let lastTs = performance.now();
+
+  // ---------- decay elements ----------
+  let cracks = [];
+  let rustSpots = [];
+  let mossBlobs = [];
+  let moldSpots = [];
+  let oxidation = 0; // 0..1
+
+  function freshPaperGradient(ctx){
+    const g = ctx.createLinearGradient(0,0,W,H);
+    g.addColorStop(0, '#f1ead9');
+    g.addColorStop(0.5, '#eee6d3');
+    g.addColorStop(1, '#e7dcc2');
+    return g;
+  }
+
+  // subtle static paper grain, drawn once per resize onto base canvas
+  function drawBase(){
+    bctx.clearRect(0,0,W,H);
+    bctx.fillStyle = freshPaperGradient(bctx);
+    bctx.fillRect(0,0,W,H);
+    // paper fiber grain
+    const grains = Math.floor((W*H)/1800);
+    for(let i=0;i<grains;i++){
+      const x = Math.random()*W, y = Math.random()*H;
+      bctx.fillStyle = 'rgba(60,50,35,' + (Math.random()*0.03) + ')';
+      bctx.fillRect(x,y, rand(0.5,1.5), rand(0.5,1.5));
+    }
+    // faint vignette
+    const vg = bctx.createRadialGradient(W/2,H/2, Math.min(W,H)*0.2, W/2,H/2, Math.max(W,H)*0.75);
+    vg.addColorStop(0,'rgba(0,0,0,0)');
+    vg.addColorStop(1,'rgba(40,30,20,0.18)');
+    bctx.fillStyle = vg;
+    bctx.fillRect(0,0,W,H);
+  }
+
+  // ---------- spawning logic ----------
+  function spawnCrack(){
+    const startEdge = Math.random() < 0.5;
+    let x,y,angle;
+    if(startEdge){
+      // start from an edge, growing inward, like structural stress
+      const side = Math.floor(Math.random()*4);
+      if(side===0){ x=rand(0,W); y=0; angle = rand(Math.PI*0.3, Math.PI*0.7); }
+      else if(side===1){ x=W; y=rand(0,H); angle = rand(Math.PI*0.8, Math.PI*1.2); }
+      else if(side===2){ x=rand(0,W); y=H; angle = rand(-Math.PI*0.7,-Math.PI*0.3); }
+      else { x=0; y=rand(0,H); angle = rand(-Math.PI*0.2, Math.PI*0.2); }
+    } else {
+      x = rand(0,W); y = rand(0,H); angle = rand(0, Math.PI*2);
+    }
+    cracks.push({
+      points:[{x,y}],
+      angle,
+      maxLen: Math.floor(rand(8, 22)),
+      grown: 0,
+      width: rand(0.5, 1.3),
+      alpha: rand(0.35, 0.6)
+    });
+  }
+
+  function growCracks(){
+    cracks.forEach(c=>{
+      if(c.grown >= c.maxLen) return;
+      if(Math.random() < 0.6){
+        const last = c.points[c.points.length-1];
+        c.angle += rand(-0.35, 0.35);
+        const step = rand(6, 16);
+        const nx = clamp(last.x + Math.cos(c.angle)*step, -20, W+20);
+        const ny = clamp(last.y + Math.sin(c.angle)*step, -20, H+20);
+        c.points.push({x:nx, y:ny});
+        c.grown++;
+        // occasional branch
+        if(c.grown > 3 && Math.random() < 0.06 && cracks.length < 260){
+          cracks.push({
+            points:[{x:nx,y:ny}],
+            angle: c.angle + rand(-1.1,1.1),
+            maxLen: Math.floor(rand(4,12)),
+            grown:0,
+            width: c.width*0.7,
+            alpha: c.alpha*0.85
+          });
+        }
+      }
+    });
+  }
+
+  function spawnRust(){
+    rustSpots.push({
+      x: rand(0,W), y: rand(0,H),
+      r: rand(2,5),
+      maxR: rand(18, 60),
+      seed: Math.random()*1000,
+      alpha: rand(0.5, 0.85)
+    });
+  }
+
+  function spawnMoss(nearEdgeBias){
+    let x,y;
+    if(nearEdgeBias && Math.random() < 0.7){
+      const side = Math.floor(Math.random()*4);
+      if(side===0){ x=rand(0,W); y=rand(0,H*0.15); }
+      else if(side===1){ x=rand(0,W); y=rand(H*0.85,H); }
+      else if(side===2){ x=rand(0,W*0.12); y=rand(0,H); }
+      else { x=rand(W*0.88,W); y=rand(0,H); }
+    } else {
+      x = rand(0,W); y = rand(0,H);
+    }
+    mossBlobs.push({
+      x, y,
+      r: rand(1,3),
+      maxR: rand(22, 70),
+      fronds: Array.from({length: Math.floor(rand(5,10))}, ()=>({
+        a: Math.random()*Math.PI*2,
+        d: rand(0.5,1.3),
+        len: rand(0.6,1)
+      })),
+      alpha: rand(0.55,0.85)
+    });
+  }
+
+  function spawnMold(){
+    const clusterAt = (mossBlobs.length && Math.random()<0.5) ? pick(mossBlobs) : {x:rand(0,W), y:rand(0,H)};
+    const cx = clamp(clusterAt.x + rand(-30,30), 0, W);
+    const cy = clamp(clusterAt.y + rand(-30,30), 0, H);
+    const n = Math.floor(rand(3,8));
+    const dots = [];
+    for(let i=0;i<n;i++){
+      dots.push({
+        dx: rand(-14,14), dy: rand(-14,14), r: rand(1,3.5)
+      });
+    }
+    moldSpots.push({x:cx, y:cy, dots, alpha: rand(0.4,0.7)});
+  }
+
+  // ---------- growth tick (called ~once per second of "sinceClean") ----------
+  function growthTick(dt){
+    sinceClean += dt;
+    ageSeconds += dt;
+
+    oxidation = clamp(sinceClean / 240, 0, 1); // fully oxidized after ~4 min of neglect
+
+    const decayPressure = clamp(sinceClean / 90, 0, 1); // ramps spawn rates early on
+
+    if(Math.random() < 0.05 + decayPressure*0.25 && cracks.length < 260) spawnCrack();
+    if(Math.random() < 0.03 + decayPressure*0.12 && rustSpots.length < 140) spawnRust();
+    if(Math.random() < 0.03 + decayPressure*0.14 && mossBlobs.length < 120) spawnMoss(true);
+    if(Math.random() < 0.015 + decayPressure*0.07 && moldSpots.length < 90) spawnMold();
+
+    growCracks();
+    rustSpots.forEach(r=>{ if(r.r < r.maxR) r.r += (r.maxR - r.r) * 0.01; });
+    mossBlobs.forEach(m=>{ if(m.r < m.maxR) m.r += (m.maxR - m.r) * 0.012; });
+  }
+
+  // ---------- rendering ----------
+  function noisyBlobPath(ctx, x, y, r, seedOffset, jag){
+    const pts = 14;
+    ctx.beginPath();
+    for(let i=0;i<=pts;i++){
+      const a = (i/pts) * Math.PI*2;
+      const n = Math.sin(a*3 + seedOffset) * jag + Math.cos(a*5 + seedOffset*1.7) * jag*0.6;
+      const rr = r + n;
+      const px = x + Math.cos(a)*rr;
+      const py = y + Math.sin(a)*rr;
+      if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+    }
+    ctx.closePath();
+  }
+
+  function render(){
+    gctx.clearRect(0,0,W,H);
+
+    // --- oxidation wash (like a cut apple browning, or old varnish yellowing) ---
+    if(oxidation > 0){
+      const g = gctx.createRadialGradient(W*0.5,H*0.45, 0, W*0.5,H*0.45, Math.max(W,H)*0.75);
+      g.addColorStop(0, `rgba(139,90,43,${0.05*oxidation})`);
+      g.addColorStop(0.6, `rgba(120,74,32,${0.16*oxidation})`);
+      g.addColorStop(1, `rgba(84,52,24,${0.30*oxidation})`);
+      gctx.fillStyle = g;
+      gctx.fillRect(0,0,W,H);
+    }
+
+    // --- rust spots ---
+    rustSpots.forEach(r=>{
+      const grad = gctx.createRadialGradient(r.x,r.y,0, r.x,r.y,r.r);
+      grad.addColorStop(0, `rgba(126,58,20,${r.alpha})`);
+      grad.addColorStop(0.55, `rgba(154,80,39,${r.alpha*0.6})`);
+      grad.addColorStop(1, `rgba(154,80,39,0)`);
+      gctx.fillStyle = grad;
+      noisyBlobPath(gctx, r.x, r.y, r.r, r.seed, r.r*0.25);
+      gctx.fill();
+      // fine speckle within
+      for(let i=0;i<Math.floor(r.r/4);i++){
+        const a = Math.random()*Math.PI*2, d = Math.random()*r.r;
+        gctx.fillStyle = `rgba(90,42,16,${rand(0.15,0.4)})`;
+        gctx.fillRect(r.x+Math.cos(a)*d, r.y+Math.sin(a)*d, 1,1);
+      }
+    });
+
+    // --- moss blobs ---
+    mossBlobs.forEach(m=>{
+      const grad = gctx.createRadialGradient(m.x,m.y,0, m.x,m.y,m.r);
+      grad.addColorStop(0, `rgba(52,70,31,${m.alpha})`);
+      grad.addColorStop(0.6, `rgba(82,104,60,${m.alpha*0.7})`);
+      grad.addColorStop(1, `rgba(82,104,60,0)`);
+      gctx.fillStyle = grad;
+      noisyBlobPath(gctx, m.x, m.y, m.r, m.x+m.y, m.r*0.3);
+      gctx.fill();
+      // fronds reaching outward
+      m.fronds.forEach(f=>{
+        const len = m.r * f.len * 1.4;
+        const fx = m.x + Math.cos(f.a)*len;
+        const fy = m.y + Math.sin(f.a)*len;
+        gctx.strokeStyle = `rgba(52,70,31,${m.alpha*0.5})`;
+        gctx.lineWidth = f.d;
+        gctx.beginPath();
+        gctx.moveTo(m.x + Math.cos(f.a)*m.r*0.4, m.y + Math.sin(f.a)*m.r*0.4);
+        gctx.quadraticCurveTo(
+          m.x + Math.cos(f.a+0.3)*len*0.6, m.y + Math.sin(f.a+0.3)*len*0.6,
+          fx, fy
+        );
+        gctx.stroke();
+      });
+    });
+
+    // --- mold clusters ---
+    moldSpots.forEach(c=>{
+      c.dots.forEach(d=>{
+        gctx.fillStyle = `rgba(51,54,42,${c.alpha * rand(0.6,1)})`;
+        gctx.beginPath();
+        gctx.arc(c.x+d.dx, c.y+d.dy, d.r, 0, Math.PI*2);
+        gctx.fill();
+      });
+    });
+
+    // --- cracks / wrinkles ---
+    cracks.forEach(c=>{
+      if(c.points.length < 2) return;
+      gctx.strokeStyle = `rgba(44,38,32,${c.alpha})`;
+      gctx.lineWidth = c.width;
+      gctx.beginPath();
+      gctx.moveTo(c.points[0].x, c.points[0].y);
+      for(let i=1;i<c.points.length;i++) gctx.lineTo(c.points[i].x, c.points[i].y);
+      gctx.stroke();
+      // faint highlight beside crack, like lifted paint
+      gctx.strokeStyle = `rgba(255,250,240,${c.alpha*0.25})`;
+      gctx.lineWidth = c.width*0.6;
+      gctx.beginPath();
+      gctx.moveTo(c.points[0].x+0.6, c.points[0].y+0.6);
+      for(let i=1;i<c.points.length;i++) gctx.lineTo(c.points[i].x+0.6, c.points[i].y+0.6);
+      gctx.stroke();
+    });
+  }
+
+  // ---------- self-talk text layer ----------
+  const topics = [
+    "weather", "weather", "time", "time", "nothing", "nothing", "wall", "dust", "quiet", "light"
+  ];
+
+  function generateThought(){
+    const bank = [
+      "hm, feels a little humid in here today.",
+      "the light's doing that late-afternoon thing again.",
+      "wonder if it'll rain later.",
+      "60% chance of showers, apparently. or so I hear.",
+      "quiet today. same as yesterday, probably.",
+      "there's a draft coming from somewhere.",
+      "clock says it's later than I thought.",
+      "the corner's looking a little green.",
+      "not much happening. that's fine.",
+      "dust settles faster than you'd think.",
+      "still here.",
+      "wonder what day it is.",
+      "smells like rain, maybe.",
+      "the wall's warmer on this side.",
+      "nobody's cleaned this in a while.",
+      "everything ages eventually, I suppose.",
+      "a little rust never hurt anybody. probably.",
+      "moss grows toward the damp corners first.",
+      "someone should open a window.",
+      "the paint's starting to lift near the edge.",
+      "time moves slow when no one's looking.",
+      "just thinking about the weather again.",
+      "overcast, mild, unremarkable. good.",
+      "I think it's Tuesday. or close to it.",
+      "the cracks are getting a bit bigger.",
+      "another quiet minute. fine by me.",
+      "cold spot by the corner today.",
+      "nothing much to report.",
+      "getting a little mouldy over there, isn't it.",
+      "still standing, more or less.",
+    ];
+    return pick(bank);
+  }
+
+  function typeMessage(){
+    const text = generateThought();
+    const el = document.createElement('div');
+    el.className = 'msg';
+    const size = rand(11, 15);
+    el.style.fontSize = size + 'px';
+    el.style.left = rand(4, Math.max(10, W-260)) + 'px';
+    el.style.top = rand(30, Math.max(60, H-60)) + 'px';
+    el.style.transform = `rotate(${rand(-2,2)}deg)`;
+    el.style.opacity = '0';
+    el.style.transition = 'opacity 6s ease';
+    talkLayer.appendChild(el);
+
+    let i = 0;
+    const speed = rand(28, 46);
+    requestAnimationFrame(()=>{ el.style.opacity = String(rand(0.5,0.75)); });
+
+    const typer = setInterval(()=>{
+      i++;
+      el.textContent = text.slice(0, i);
+      if(i >= text.length){
+        clearInterval(typer);
+        // let it sit, then fade to a faint ghost imprint that stays (never removed —
+        // it becomes part of the accumulated "residue" of the page)
+        setTimeout(()=>{
+          el.style.transition = 'opacity 14s ease';
+          el.style.opacity = String(rand(0.06, 0.14));
+        }, rand(2500, 5000));
+      }
+    }, speed);
+
+    // cap total ghost messages so the DOM doesn't grow forever;
+    // oldest ones are removed only well after they've faded to residue
+    const all = talkLayer.children;
+    if(all.length > 90){
+      talkLayer.removeChild(all[0]);
+    }
+  }
+
+  let talkTimer = null;
+  function scheduleTalk(){
+    const delay = rand(3200, 7000);
+    talkTimer = setTimeout(()=>{
+      typeMessage();
+      scheduleTalk();
+    }, delay);
+  }
+
+  // ---------- clean ----------
+  function wipeClean(){
+    cracks = [];
+    rustSpots = [];
+    mossBlobs = [];
+    moldSpots = [];
+    oxidation = 0;
+    sinceClean = 0;
+    talkLayer.innerHTML = '';
+    drawBase();
+    render();
+    cleanBtn.blur();
+  }
+  cleanBtn.addEventListener('click', wipeClean);
+
+  // ---------- main loop ----------
+  function fmtAge(s){
+    const totalSeconds = Math.floor(s);
+    const hrs = Math.floor(totalSeconds/3600);
+    const mins = Math.floor((totalSeconds%3600)/60);
+    const secs = totalSeconds%60;
+    if(hrs>0) return `age: ${hrs}h ${mins}m ${secs}s`;
+    if(mins>0) return `age: ${mins}m ${secs}s`;
+    return `age: ${secs}s`;
+  }
+
+  let growthAccumulator = 0;
+  function loop(ts){
+    const dt = Math.min(0.1, (ts - lastTs)/1000);
+    lastTs = ts;
+
+    growthAccumulator += dt;
+    if(growthAccumulator >= 0.5){
+      growthTick(growthAccumulator);
+      growthAccumulator = 0;
+    }
+
+    render();
+    ageLabel.textContent = fmtAge(sinceClean) + (ageSeconds>sinceClean ? ` · alive ${fmtAge(ageSeconds).replace('age: ','')}` : '');
+    requestAnimationFrame(loop);
+  }
+
+  window.addEventListener('resize', resize);
+  resize();
+  scheduleTalk();
+  requestAnimationFrame(loop);
+
+})();
+</script>
+</body>
+</html>

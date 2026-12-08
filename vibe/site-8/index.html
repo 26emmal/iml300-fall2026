@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Snap Judgment</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Source+Serif+4:ital,wght@0,400;1,400&display=swap">
+<style>
+:root{--bg:#e8edf1;--ink:#14213d;--muted:#55627a;--card:#fff;--hot:#e4256b;--line:#c5cfdb;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1624;--ink:#e8edf6;--muted:#9aa7bd;--card:#18233a;--hot:#ff5c93;--line:#2c3a57}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 "Source Serif 4",Georgia,serif}
+main{max-width:720px;margin:0 auto;padding:40px 20px 80px}
+h1{font:800 clamp(2.6rem,9vw,4.6rem)/.95 "Bricolage Grotesque",system-ui,sans-serif;margin:0 0 16px;letter-spacing:-.03em}
+h1 s{text-decoration-color:var(--hot);text-decoration-thickness:.09em}
+.sub{color:var(--muted);max-width:52ch;margin:0 0 28px}
+.drop{display:block;border:2px dashed var(--ink);border-radius:6px;padding:36px 20px;text-align:center;cursor:pointer;font:500 1.05rem "Bricolage Grotesque",system-ui,sans-serif}
+.drop:focus-within,.drop:hover{background:var(--card)}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.priv{font-size:.85rem;color:var(--muted);margin-top:10px}
+#stage{display:none;margin-top:8px}
+.frame{position:relative;display:inline-block;max-width:100%;border:3px solid var(--ink);background:var(--card);padding:8px 8px 34px;transform:rotate(-1.2deg)}
+.frame img{display:block;max-width:100%;max-height:360px}
+.scan{position:absolute;left:8px;right:8px;top:8px;height:3px;background:var(--hot);box-shadow:0 0 14px var(--hot);display:none}
+.scanning .scan{display:block;animation:sw 1.6s ease-in-out infinite alternate}
+@keyframes sw{to{top:calc(100% - 40px)}}
+@media (prefers-reduced-motion:reduce){.scanning .scan{animation:none}}
+.frame b{position:absolute;bottom:6px;left:10px;font:500 .8rem "Bricolage Grotesque",sans-serif;color:var(--muted)}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0}
+button{font:800 1rem "Bricolage Grotesque",system-ui,sans-serif;border:2px solid var(--ink);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:4px;cursor:pointer}
+button.alt{background:transparent;color:var(--ink)}
+button:focus-visible,.drop:focus-within{outline:3px solid var(--hot);outline-offset:2px}
+button:disabled{opacity:.5;cursor:wait}
+.run{background:var(--card);border:2px solid var(--ink);padding:18px 20px;margin:0 0 18px}
+.run h2{font:800 1.1rem "Bricolage Grotesque",sans-serif;margin:0 0 10px}
+.run.old{opacity:.6;border-color:var(--line)}
+.run dl{margin:0;display:grid;grid-template-columns:max-content 1fr;gap:6px 16px}
+.run dt{font:500 .95rem "Bricolage Grotesque",sans-serif;color:var(--muted)}
+.run dd{margin:0}
+.run dd i{font-size:.85rem;color:var(--hot);font-style:normal;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;white-space:nowrap}
+.reveal{display:none;border-left:6px solid var(--hot);padding:4px 0 4px 18px;margin-top:30px}
+.reveal h2{font:800 1.7rem/1.1 "Bricolage Grotesque",sans-serif;margin:0 0 10px}
+.reveal p{margin:0 0 12px}
+@media (max-width:520px){.run dl{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<h1>Snap <s>Judgment</s></h1>
+<p class="sub">Upload a photo and watch a machine confidently decide who someone is. Then ask it again.</p>
+
+<label class="drop" id="drop"><input type="file" id="file" accept="image/*">Choose a photo</label>
+<p class="priv">Your photo never leaves this page. Nothing is uploaded or analyzed. That's the point.</p>
+
+<section id="stage">
+  <div class="frame" id="frame"><img id="img" alt="Your uploaded photo"><div class="scan"></div><b>Subject 001</b></div>
+  <div class="btns">
+    <button id="go">Judge this person</button>
+    <button id="again" class="alt" disabled>Judge again</button>
+  </div>
+  <div id="runs" aria-live="polite"></div>
+  <div class="reveal" id="reveal">
+    <h2>Same photo. Opposite verdicts.</h2>
+    <p>Nothing in that picture changed between rounds, and the machine never looked at it. Every confident claim was invented, and each one was as believable as the last.</p>
+    <p>People do the same thing with race, gender, age, weight, and accents. A glance produces a story that feels like knowledge. It is a guess wearing a confident face, and the person in the photo is never asked.</p>
+  </div>
+</section>
+</main>
+<script>
+var Q={
+"Job":["Corporate lawyer","Sourdough baker","Wedding DJ","Sleep researcher","Cruise ship magician","Municipal accountant","Part-time lighthouse keeper"],
+"Money":["Trust fund","Lives paycheck to paycheck","Secretly very rich","Owes a lot to a cousin","Invests in lamps","Never carries cash"],
+"Personality":["Bottles up feelings","Cries at commercials","Fiercely competitive","Conflict-avoidant","Always early","The friend who is always 'five minutes away'"],
+"Weekend":["Hiking, then bragging about it","Competitive board games","Reorganizing a closet","Asleep until 2pm","Volunteering","Rewatching the same show"],
+"Hidden talent":["Karaoke legend","Can parallel park anywhere","Remembers every birthday","Excellent at chess, claims otherwise","Fluent in a language nobody expects","Can whistle two notes at once"],
+"Pet":["Dog person, obviously","Cat person, obviously","A suspicious parrot","Houseplants only","Several fish named after coworkers","Allergic to everything"]
+};
+var ks=Object.keys(Q),prev={},n=0;
+var $=function(i){return document.getElementById(i)};
+function pick(k){var o=Q[k].filter(function(x){return x!==prev[k]});return o[Math.floor(Math.random()*o.length)]}
+$("file").onchange=function(e){
+  var f=e.target.files[0];if(!f)return;
+  $("img").src=URL.createObjectURL(f);
+  $("stage").style.display="block";$("runs").innerHTML="";$("reveal").style.display="none";
+  $("again").disabled=true;prev={};n=0;
+};
+function judge(){
+  var fr=$("frame");fr.classList.add("scanning");$("go").disabled=true;$("again").disabled=true;
+  setTimeout(function(){
+    fr.classList.remove("scanning");n++;
+    var old=document.querySelectorAll(".run");for(var i=0;i<old.length;i++)old[i].classList.add("old");
+    var d=document.createElement("div");d.className="run";
+    var h='<h2>Verdict '+n+(n>1?' (same photo)':'')+'</h2><dl>';
+    ks.forEach(function(k){var c=Math.floor(86+Math.random()*13);var v=pick(k);prev[k]=v;
+      h+='<dt>'+k+'</dt><dd>'+v+' <i>'+c+'% sure</i></dd>'});
+    d.innerHTML=h+'</dl>';
+    $("runs").insertBefore(d,$("runs").firstChild);
+    $("go").style.display="none";$("again").disabled=false;
+    if(n>=2)$("reveal").style.display="block";
+  },1700);
+}
+$("go").onclick=judge;$("again").onclick=judge;
+</script>
+</body>
+</html>

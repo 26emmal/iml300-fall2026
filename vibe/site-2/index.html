@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Ledger of Names</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=UnifrakturCook:wght@700&family=IM+Fell+English:ital@0;1&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --void: #0a0908;
+    --void-2: #121110;
+    --page: #e9e2ce;
+    --page-dim: #d9d1b8;
+    --ink: #1c1a16;
+    --ink-faint: #6b6455;
+    --blood: #7a1414;
+    --blood-bright: #9e1f1f;
+    --blood-dim: #4a0d0d;
+    --rule: rgba(28,26,22,0.18);
+    --gold: #a68a4a;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--void);
+    color:var(--page);
+    font-family:'Cormorant Garamond', serif;
+    overflow-x:hidden;
+  }
+
+  /* subtle grain */
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    pointer-events:none;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.015) 0px, transparent 1px, transparent 2px),
+      repeating-linear-gradient(90deg, rgba(255,255,255,0.01) 0px, transparent 1px, transparent 2px);
+    z-index:9999;
+    mix-blend-mode:overlay;
+  }
+
+  a{color:var(--blood-bright); text-decoration:none;}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:6vh 6vw;
+    position:relative;
+    background:
+      radial-gradient(ellipse at 50% 30%, rgba(122,20,20,0.10), transparent 60%),
+      var(--void);
+    border-bottom:1px solid rgba(255,255,255,0.05);
+  }
+  .hero .eyeline{
+    font-family:'IM Fell English', serif;
+    font-style:italic;
+    color:var(--ink-faint);
+    letter-spacing:0.08em;
+    font-size:clamp(13px,1.4vw,16px);
+    margin-bottom:1.4rem;
+    opacity:0.75;
+  }
+  .hero h1{
+    font-family:'UnifrakturCook', cursive;
+    font-weight:700;
+    font-size:clamp(3.2rem, 10vw, 7.5rem);
+    line-height:0.95;
+    margin:0;
+    color:var(--page);
+    text-shadow: 0 0 40px rgba(122,20,20,0.35);
+  }
+  .hero .sub{
+    margin-top:1.6rem;
+    max-width:480px;
+    font-size:clamp(1.05rem,1.6vw,1.3rem);
+    line-height:1.6;
+    color:var(--page-dim);
+    font-style:italic;
+  }
+  .hero .sigil{
+    width:56px; height:56px;
+    margin-bottom:2rem;
+    opacity:0.9;
+  }
+  .hero .scroll-hint{
+    position:absolute;
+    bottom:36px;
+    font-size:12px;
+    letter-spacing:0.25em;
+    color:var(--ink-faint);
+    font-family:'Cormorant Garamond', serif;
+  }
+  .hero .scroll-hint::after{
+    content:"";
+    display:block;
+    width:1px; height:34px;
+    background:linear-gradient(var(--blood), transparent);
+    margin:10px auto 0;
+  }
+
+  /* ---------- PAGE (ledger sheet) ---------- */
+  .sheet{
+    background:var(--page);
+    color:var(--ink);
+    position:relative;
+    padding:8vh 8vw 10vh;
+    box-shadow: 0 -30px 60px rgba(0,0,0,0.4);
+  }
+  .sheet::before{ /* left margin rule, like a real ledger */
+    content:"";
+    position:absolute;
+    top:0; bottom:0; left:calc(8vw + 46px);
+    width:1px;
+    background:var(--blood-dim);
+    opacity:0.5;
+  }
+  .sheet .lines{
+    position:absolute; inset:0;
+    background-image:repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 40px,
+      var(--rule) 41px
+    );
+    pointer-events:none;
+  }
+  .sheet-inner{
+    position:relative;
+    max-width:640px;
+    margin:0 auto;
+    padding-left:36px;
+  }
+
+  .rule-number{
+    font-family:'IM Fell English', serif;
+    color:var(--blood);
+    font-size:0.95rem;
+    display:inline-block;
+    width:28px;
+  }
+
+  .section-title{
+    font-family:'UnifrakturCook', cursive;
+    font-size:clamp(1.9rem,4vw,2.6rem);
+    color:var(--blood);
+    margin:0 0 2rem;
+  }
+
+  /* the rules list */
+  .rules{
+    list-style:none;
+    margin:0; padding:0;
+  }
+  .rules li{
+    display:flex;
+    gap:14px;
+    padding:18px 0;
+    border-bottom:1px solid var(--rule);
+    font-size:1.15rem;
+    line-height:1.6;
+  }
+  .rules li:last-child{border-bottom:none;}
+  .rules .num{
+    font-family:'IM Fell English', serif;
+    font-style:italic;
+    color:var(--blood);
+    min-width:2ch;
+    flex-shrink:0;
+  }
+  .rules .txt b{
+    color:var(--ink);
+    font-weight:600;
+  }
+  .rules .txt span{
+    display:block;
+    color:var(--ink-faint);
+    font-size:0.95rem;
+    font-style:italic;
+    margin-top:2px;
+  }
+
+  /* ---------- DARK ENTRY SECTION ---------- */
+  .entries{
+    background:var(--void-2);
+    padding:10vh 8vw;
+  }
+  .entries-inner{max-width:720px; margin:0 auto;}
+  .entries .section-title{color:var(--page); text-align:left;}
+  .entries .section-lede{
+    color:var(--page-dim);
+    font-style:italic;
+    max-width:52ch;
+    margin:-1rem 0 3rem;
+    line-height:1.6;
+  }
+
+  .entry-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));
+    gap:1px;
+    background:rgba(255,255,255,0.06);
+    border:1px solid rgba(255,255,255,0.06);
+  }
+  .entry{
+    background:var(--void-2);
+    padding:28px 24px;
+    position:relative;
+    transition:background 0.3s ease;
+  }
+  .entry:hover{ background:#171412; }
+  .entry .time{
+    font-family:'IM Fell English', serif;
+    font-style:italic;
+    color:var(--blood-bright);
+    font-size:0.85rem;
+    letter-spacing:0.05em;
+  }
+  .entry h3{
+    font-family:'Cormorant Garamond', serif;
+    font-weight:600;
+    font-size:1.35rem;
+    margin:10px 0 8px;
+    color:var(--page);
+  }
+  .entry p{
+    color:var(--page-dim);
+    font-size:0.98rem;
+    line-height:1.6;
+    margin:0;
+  }
+  .entry::before{
+    content:"";
+    position:absolute; left:0; top:0; bottom:0;
+    width:2px;
+    background:transparent;
+    transition:background 0.3s ease;
+  }
+  .entry:hover::before{ background:var(--blood); }
+
+  /* ---------- QUILL / SIGNATURE SECTION ---------- */
+  .signature{
+    background:var(--void);
+    text-align:center;
+    padding:12vh 8vw;
+    position:relative;
+  }
+  .signature .mark{
+    font-family:'UnifrakturCook', cursive;
+    font-size:clamp(2rem,5vw,3.2rem);
+    color:var(--page);
+    margin:0 0 1rem;
+  }
+  .signature p{
+    color:var(--ink-faint);
+    max-width:46ch;
+    margin:0 auto 2.4rem;
+    font-style:italic;
+    line-height:1.7;
+  }
+  .cta{
+    display:inline-block;
+    border:1px solid var(--blood);
+    color:var(--page);
+    padding:14px 38px;
+    font-family:'Cormorant Garamond', serif;
+    font-size:1.05rem;
+    letter-spacing:0.05em;
+    transition:all 0.3s ease;
+  }
+  .cta:hover{
+    background:var(--blood);
+    color:var(--page);
+    box-shadow:0 0 30px rgba(122,20,20,0.5);
+  }
+
+  footer{
+    background:var(--void);
+    color:var(--ink-faint);
+    text-align:center;
+    padding:2.4rem 1rem 3rem;
+    font-size:0.8rem;
+    letter-spacing:0.05em;
+    border-top:1px solid rgba(255,255,255,0.05);
+  }
+
+  @media (max-width:640px){
+    .sheet::before{ left:44px; }
+    .sheet-inner{ padding-left:20px; }
+  }
+</style>
+</head>
+<body>
+
+  <section class="hero">
+    <svg class="sigil" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="50" cy="50" r="46" stroke="#7a1414" stroke-width="1"/>
+      <path d="M50 12 L50 88 M20 50 L80 50" stroke="#7a1414" stroke-width="1"/>
+      <circle cx="50" cy="50" r="4" fill="#7a1414"/>
+    </svg>
+    <div class="eyeline">Bound in silence, kept in dark</div>
+    <h1>The Ledger<br>of Names</h1>
+    <p class="sub">A private record. Every page turned is a page that cannot be unturned. Enter only if you intend to write something true.</p>
+    <div class="scroll-hint">DESCEND</div>
+  </section>
+
+  <section class="sheet">
+    <div class="lines"></div>
+    <div class="sheet-inner">
+      <h2 class="section-title">Terms of the Ledger</h2>
+      <ul class="rules">
+        <li><span class="num">I.</span><span class="txt"><b>The ledger writes only what is written by hand.</b><span>No name enters these pages by accident.</span></span></li>
+        <li><span class="num">II.</span><span class="txt"><b>An entry, once inked, cannot be crossed out.</b><span>Choose your words the way you'd choose a debt to carry.</span></span></li>
+        <li><span class="num">III.</span><span class="txt"><b>The ledger belongs to whoever last held the pen.</b><span>Ownership is a matter of proximity, not intention.</span></span></li>
+        <li><span class="num">IV.</span><span class="txt"><b>Some pages are read only by candlelight.</b><span>What the ledger reveals depends on how closely you look.</span></span></li>
+        <li><span class="num">V.</span><span class="txt"><b>Closing the cover does not close the account.</b><span>The ledger remembers even when you don't open it again.</span></span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="entries">
+    <div class="entries-inner">
+      <h2 class="section-title">Recent pages</h2>
+      <p class="section-lede">Fragments left in the margins — each one a small ritual of its own.</p>
+      <div class="entry-grid">
+        <div class="entry">
+          <div class="time">11:47 PM — page 204</div>
+          <h3>On waiting rooms</h3>
+          <p>There is a particular silence that belongs only to places built for bad news.</p>
+        </div>
+        <div class="entry">
+          <div class="time">3:12 AM — page 205</div>
+          <h3>The second key</h3>
+          <p>Nobody asks who cut it. They only ask who has it now.</p>
+        </div>
+        <div class="entry">
+          <div class="time">9:03 PM — page 206</div>
+          <h3>A debt repaid</h3>
+          <p>Some debts are settled in coin. This one wanted an apology instead.</p>
+        </div>
+        <div class="entry">
+          <div class="time">1:58 AM — page 207</div>
+          <h3>Unsent letters</h3>
+          <p>Kept in the drawer nearest the door, in case courage arrives suddenly.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="signature">
+    <div class="mark">Turn the page</div>
+    <p>The ledger does not ask to be read. It only waits, the way old furniture waits — patient, and slightly in the way.</p>
+    <a href="#" class="cta">Open the cover</a>
+  </section>
+
+  <footer>An original journal concept &middot; no page is owed to anyone</footer>
+
+</body>
+</html>

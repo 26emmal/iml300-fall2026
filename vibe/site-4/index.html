@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>watched — a speculative feed</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#e9ece8;--card:#f6f8f5;--ink:#141a16;--dim:#5b665e;--line:#cfd6cf;--rec:#d4261c;--acc:#1f6b45;--img:#cdd5cd;--fig:#2a322c}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#070a08;--card:#0d120e;--ink:#d7e6d9;--dim:#7d8c80;--line:#1e2a21;--rec:#ff3b30;--acc:#5dff9c;--img:#111a13;--fig:#8fa894}}
+:root[data-theme="dark"]{--bg:#070a08;--card:#0d120e;--ink:#d7e6d9;--dim:#7d8c80;--line:#1e2a21;--rec:#ff3b30;--acc:#5dff9c;--img:#111a13;--fig:#8fa894}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.app{max-width:470px;margin:0 auto}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+.logo{font:italic 700 22px Georgia,serif;letter-spacing:.5px}
+.rec{color:var(--rec);font-size:11px;letter-spacing:2px}.rec:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--rec);margin-right:6px;animation:b 1.2s infinite}
+@keyframes b{50%{opacity:.2}}
+.cams{display:flex;gap:12px;overflow-x:auto;padding:12px 14px;border-bottom:1px solid var(--line)}
+.cam{flex:none;text-align:center;font-size:10px;color:var(--dim)}
+.cam i{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;border:2px dashed var(--rec);margin-bottom:4px;color:var(--ink);font-style:normal;font-size:12px}
+.post{background:var(--card);border-bottom:8px solid var(--bg)}
+.ph{display:flex;align-items:center;gap:10px;padding:10px 14px}
+.av{width:34px;height:34px;border-radius:50%;background:var(--img);border:1px solid var(--line);display:grid;place-items:center;font-size:10px;color:var(--dim)}
+.ph b{display:block;font-size:13px}.ph small{color:var(--acc);font-size:11px}
+.ph .m{margin-left:auto;color:var(--dim)}
+.frame{position:relative;background:var(--img);aspect-ratio:4/5;overflow:hidden}
+.frame svg{width:100%;height:100%;display:block}
+.frame:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 1px,transparent 1px 3px);pointer-events:none}
+.ov{position:absolute;left:10px;right:10px;font-size:10px;letter-spacing:1px;color:var(--ink);z-index:2;display:flex;justify-content:space-between;text-shadow:0 0 4px var(--bg)}
+.ov.t{top:8px}.ov.b{bottom:8px}
+.acts{display:flex;gap:16px;padding:10px 14px 2px;color:var(--dim);font-size:11px;letter-spacing:1px;text-transform:uppercase}
+.views{padding:4px 14px;font-weight:700;font-size:15px}
+.views span{color:var(--acc)}
+.meta{padding:2px 14px 4px;color:var(--dim);font-size:11px}
+.meta b{color:var(--ink);font-weight:400}
+.cap{padding:4px 14px 14px;font-size:12px}
+.cap em{color:var(--dim);font-style:normal}
+.note{padding:22px 14px 40px;color:var(--dim);font-size:11px;text-align:center}
+</style></head><body><div class="app">
+<header><span class="logo">watched</span><span class="rec">LIVE · 2,318 CAMERAS</span></header>
+<div class="cams" id="cams"></div>
+<main id="feed"></main>
+<p class="note">Speculative design project · every subject is fictional.<br>Subjects are never notified. Subjects cannot delete. Subjects cannot see their view counts.</p>
+</div>
+<script>
+const posts=[
+{id:"0417",cam:"12",place:"Platform B, Union Terminal",ll:"34.0561° N, 118.2370° W",ts:"2026-09-28 22:41:07",ago:"14h",v:48122,cap:"Idling 04:12. Checked phone ×9. Did not board.",fig:{x:210,s:1,p:"phone"}},
+{id:"2291",cam:"03",place:"Lobby, Halcyon Apartments",ll:"34.0407° N, 118.2468° W",ts:"2026-09-29 07:58:33",ago:"2h",v:9310,cap:"Left residence 07:58. Keys dropped once. Route: north.",fig:{x:130,s:1.1,p:"bag"}},
+{id:"0880",cam:"31",place:"Aisle 6, Greenway Market",ll:"34.0522° N, 118.2437° W",ts:"2026-09-27 19:12:50",ago:"1d",v:120994,cap:"Dwell 11:40 at cereal. Put item back. Put it back again.",fig:{x:240,s:.95,p:"none"}},
+{id:"3356",cam:"08",place:"Stairwell C, Parking Level 3",ll:"34.0499° N, 118.2589° W",ts:"2026-09-28 01:14:19",ago:"1d",v:2071,cap:"Alone. Stopped on landing 00:02:31. Reason unknown.",fig:{x:180,s:1.15,p:"none"}}];
+const fig=f=>{const x=f.x,s=f.s,y=430;
+let p=f.p=="phone"?`<rect x="${x+14*s}" y="${y-150*s}" width="${9*s}" height="${14*s}" fill="var(--bg)" stroke="var(--ink)"/>`:f.p=="bag"?`<rect x="${x-34*s}" y="${y-110*s}" width="${22*s}" height="${34*s}" rx="3" fill="var(--fig)"/>`:"";
+return `<g fill="var(--fig)"><circle cx="${x}" cy="${y-190*s}" r="${17*s}"/><rect x="${x-24*s}" y="${y-168*s}" width="${48*s}" height="${90*s}" rx="${18*s}"/><rect x="${x-19*s}" y="${y-80*s}" width="${16*s}" height="${80*s}" rx="6"/><rect x="${x+3*s}" y="${y-80*s}" width="${16*s}" height="${80*s}" rx="6"/>${p}</g>
+<g fill="none" stroke="var(--acc)" stroke-width="1.5"><rect x="${x-46*s}" y="${y-218*s}" width="${92*s}" height="${222*s}"/></g>
+<text x="${x-46*s}" y="${y-224*s}" font-size="10" fill="var(--acc)" font-family="monospace">SUBJECT ${"ID"} · MATCH 97.${Math.floor(x%9)}%</text>`};
+document.getElementById("cams").innerHTML=posts.map(p=>`<div class="cam"><i>${p.cam}</i>CAM ${p.cam}</div>`).join("")+`<div class="cam"><i>+</i>2,314</div>`;
+document.getElementById("feed").innerHTML=posts.map((p,i)=>`<article class="post">
+<div class="ph"><div class="av">${p.id}</div><div><b>subject_${p.id}</b><small>${p.place}</small></div><span class="m">···</span></div>
+<div class="frame"><div class="ov t"><span>CAM ${p.cam}</span><span style="color:var(--rec)">● REC</span></div>
+<svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice"><rect width="400" height="500" fill="var(--img)"/><path d="M0 430H400V500H0Z" fill="var(--line)"/><path d="M60 0L120 430M340 0L280 430" stroke="var(--line)" stroke-width="2"/>${fig(p.fig)}</svg>
+<div class="ov b"><span>${p.ts}</span><span>${p.ll}</span></div></div>
+<div class="acts"><span>◎ Track</span><span>⌖ Zoom</span><span>⇪ Rebroadcast</span><span style="margin-left:auto">⌑ Archive</span></div>
+<div class="views">👁 <span data-v="${p.v}" id="v${i}">${p.v.toLocaleString()}</span> views</div>
+<div class="meta">Captured <b>${p.ts}</b> · ${p.ago} ago<br>Location <b>${p.ll}</b> (±2 m)</div>
+<div class="cap"><b>auto-caption</b> <em>${p.cap}</em></div></article>`).join("");
+setInterval(()=>posts.forEach((p,i)=>{if(Math.random()<.6){p.v+=1+Math.floor(Math.random()*4);document.getElementById("v"+i).textContent=p.v.toLocaleString()}}),900);
+</script></body></html>

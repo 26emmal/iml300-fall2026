@@ -467,7 +467,7 @@
             <div class="ex-card__text">
               <p class="ex-card__head"><span class="ex-card__num">${String(n + 1).padStart(2, "0")}</span><a class="ex-card__title ex-card__link" href="#/exercises/${n + 1}">${esc(e.title)}</a></p>
               <p class="ex-card__desc">${esc(e.desc)}</p>
-              ${pill("try now", e.url, "pill--noarrow pill--card")}
+              <!--${pill("try now", e.url, "pill--noarrow pill--card")} -->
             </div>
             <div class="ex-card__thumb"><span class="ph" aria-hidden="true"></span>${img(e.thumb, e.title)}</div>
           </li>`).join("")}
@@ -513,7 +513,7 @@
       <section class="simple page">
         <h1 class="heading">${esc(p.title || "Website Name (PLACEHOLDER)")}</h1>${ascii()}
         <p class="about-text">${esc(p.desc || "Short paragraph about this website (FILL IN)")}</p>
-        <div class="pill-row">${pill("open site", p.url, "pill--diag")}${pill("back to about", "#/about", "pill--quiet")}</div>
+       <!-- <div class="pill-row">${pill("open site", p.url, "pill--diag")}${pill("back to about", "#/about", "pill--quiet")}</div> -->
         <div class="pecha-embed">${p.url ? `<iframe src="${esc(p.url)}" title="${esc(p.title)} (live preview)" allow="fullscreen" allowfullscreen loading="lazy"></iframe>` : '<span class="ph">Website embed goes here (FILL IN: url for this site in portfolio-data.js)</span>'}</div>
       </section>`;
     document.title = `${p.title} | Emma Li`;
