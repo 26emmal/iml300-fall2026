@@ -678,7 +678,7 @@
     const [page = "", id] = location.hash.replace(/^#\/?/, "").split("/");
     homeBtn.hidden = page === "";
     homeBtn.innerHTML = id ? "&larr; back" : "&larr; home";   // spotlight pages say "back", list pages say "home"
-    document.title = { projects: "Projects", exercises: "Exercises", about: "About" }[page] ? `${{ projects: "Projects", exercises: "Exercises", about: "About" }[page]} | Emma Li` : "Emma Li | Portfolio";
+    document.title = { projects: "Projects", exercises: "Exercises", about: "Other" }[page] ? `${{ projects: "Projects", exercises: "Exercises", about: "Other" }[page]} | Emma Li` : "Emma Li | Portfolio";
     if (page === "projects" && id) detailPage(id);
     else if (page === "projects") projectsPage();
     else if (page === "exercises" && id) detailPage(id, "exercises");
