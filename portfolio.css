@@ -182,7 +182,7 @@ img { display: block; }
 @keyframes flash { from { opacity: 1; } to { opacity: 0; } }
 
 /* "Try live preview" label + expand icon on the screen */
-.ipod__hint { position: absolute; left: 12px; bottom: 12px; z-index: 2; padding: .35em .9em; border: 1.5px solid var(--cyan); border-radius: 999px; background: rgba(0,0,0,.78); color: var(--cyan); font: 500 clamp(.8rem, 1.1vw, 1rem)/1.2 var(--font); letter-spacing: .02em; transition: background .2s, color .2s, border-color .2s; }
+.ipod__hint { position: absolute; right: 56px; top: 12px; z-index: 2; height: 36px; display: flex; align-items: center; padding: 0 .9em; border: 1.5px solid var(--cyan); border-radius: 999px; background: rgba(0,0,0,.78); color: var(--cyan); font: 500 clamp(.8rem, 1.1vw, 1rem)/1.2 var(--font); letter-spacing: .02em; transition: background .2s, color .2s, border-color .2s; }
 .ipod__expand { position: absolute; right: 12px; top: 12px; z-index: 2; width: 36px; height: 36px; display: grid; place-items: center; border: 1.5px solid var(--cyan); border-radius: 8px; background: rgba(0,0,0,.78); color: var(--cyan); transition: background .2s, color .2s, border-color .2s; }
 .ipod__expand svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: square; }
 .ipod__screen:hover .ipod__hint, .ipod__screen:focus-visible .ipod__hint, .ipod__screen:hover .ipod__expand, .ipod__screen:focus-visible .ipod__expand { background: var(--pink); border-color: var(--pink); color: #000; }
@@ -255,6 +255,15 @@ img { display: block; }
 .ex-card__thumb { position: relative; background: #d9d9d9; border-radius: 0 20px 20px 0; overflow: hidden; }
 .ex-card__thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .about-text { margin: 0; max-width: 46rem; font-size: clamp(1.05rem, 1.6vw, 1.3rem); line-height: 1.55; }
+/* Pecha Kucha section on the About page */
+.sub-heading { margin: clamp(.5rem, 2vh, 1.5rem) 0 0; font-weight: 400; font-size: clamp(1.8rem, 3vw, 2.8rem); letter-spacing: .02em; line-height: 1.1; }   /* a slightly smaller "ABOUT" */
+.sub-heading a { color: var(--cyan); text-decoration: underline; text-decoration-thickness: .06em; text-underline-offset: .14em; transition: color .2s; }
+.sub-heading a:hover, .sub-heading a:focus-visible { color: var(--pink-hot); outline: none; }   /* hover: teal to pink */
+.sub-heading .is-soon { color: var(--cyan); opacity: .55; text-decoration: underline dashed; text-underline-offset: .14em; }
+.pecha-text { color: var(--text); }
+.pecha-embed { position: relative; width: 100%; max-width: 64rem; aspect-ratio: 16 / 9; background: #fff; border: 1.5px solid rgba(255,255,255,.55); border-radius: 6px; overflow: hidden; margin-bottom: 1rem; }
+.pecha-embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.pecha-embed .ph { position: absolute; inset: 0; display: grid; place-items: center; padding: 1rem; text-align: center; color: #999; background: #0b0b0b; }
 
 /* ===================== SMALL SCREENS + REDUCED MOTION ===================== */
 @media (max-width: 800px) {

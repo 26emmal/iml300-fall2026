@@ -345,11 +345,18 @@
       </section>`;
   }
   function aboutPage() {
+    // Pecha Kucha section. Its link is the first entry in ABOUT.links; optional extra fields in portfolio-data.js:
+    //   pechaInfo: "short paragraph about the presentation",   pechaEmbed: "Canva embed link (Share > More > Embed)"
+    const links = (ABOUT.links || []).slice(), pk = links.shift() || {};
+    const info = ABOUT.pechaInfo || "Short paragraph about the Pecha Kucha presentation (FILL IN: what it covered, when, and for which class).";
     app.innerHTML = `
       <section class="simple page">
         <h1 class="heading">About</h1>${ascii()}
         <p class="about-text">${esc(ABOUT.text)}</p>
-        <div class="pill-row">${(ABOUT.links || []).map(l => pill(l.label, l.url)).join("")}</div>
+        <h2 class="sub-heading">${pk.url ? `<a href="${esc(pk.url)}" target="_blank" rel="noopener">Pecha Kucha&#8599;</a>` : `<span class="is-soon" title="Link coming soon">Pecha Kucha&#8599;</span>`}</h2>
+        <p class="about-text pecha-text">${esc(info)}</p>
+        <div class="pecha-embed">${ABOUT.pechaEmbed ? `<iframe src="${esc(ABOUT.pechaEmbed)}" title="Pecha Kucha slideshow (live preview)" allow="fullscreen" allowfullscreen loading="lazy"></iframe>` : '<span class="ph">Canva slideshow goes here (FILL IN: pechaEmbed in portfolio-data.js)</span>'}</div>
+        ${links.length ? `<div class="pill-row">${links.map(l => pill(l.label, l.url)).join("")}</div>` : ""}
       </section>`;
   }
 
