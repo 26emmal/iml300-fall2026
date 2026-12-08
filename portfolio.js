@@ -11,9 +11,9 @@
   const paragraphs = t => String(t || "").split(/\n\n+/).map(p => `<p>${esc(p)}</p>`).join("");
 
   // Pink pill link. With no url it becomes a disabled "link coming soon" pill.
-  // extra classes: "pill--quiet" = lighter style with no arrow, "pill--noarrow" = no arrow, "pill--big" = larger.
+  // extra classes: "pill--quiet" = lighter style with no arrow, "pill--noarrow" = no arrow, "pill--diag" = diagonal arrow (opens another site), "pill--big" = larger.
   const pill = (label, url, extra = "") => url
-    ? `<a class="pill ${extra}" href="${esc(url)}">${esc(label)}${/quiet|noarrow/.test(extra) ? "" : ' <span class="pill__arrows" aria-hidden="true">&gt;</span>'}</a>`
+    ? `<a class="pill ${extra}" href="${esc(url)}">${esc(label)}${/quiet|noarrow/.test(extra) ? "" : ` <span class="pill__arrows" aria-hidden="true">${/diag/.test(extra) ? "&#8599;" : "&gt;"}</span>`}</a>`
     : `<span class="pill ${extra}" aria-disabled="true" title="Link coming soon">${esc(label)}</span>`;   // no url yet: dashed, not clickable
 
   // Two identical halves so the CSS scroll (-50%) loops with no jump.
@@ -62,7 +62,7 @@
     particleSizes: [4, 6, 8], // sizes of the square sparkles, px
     particleLifeMs: [250, 600], // how long each sparkle lives (short = they stay right at the text)
     particleDrift: 14,        // how far (px/s) a sparkle slowly creeps away from the text
-    particleJitter: 1,        // how much each sparkle shakes in place, px (this is what adds to the tremble)
+    particleJitter: 3,        // how much each sparkle shakes in place, px (this is what adds to the tremble)
     maxParticles: 240,
     colors: ["#5fe3ff", "#ff5cc0", "#ffffff", "#5fe3ff", "#ff5cc0"],   // sparkle colors
   };
@@ -228,7 +228,7 @@
     if (!(i >= 0 && i < LIST.length)) { location.replace("#/" + kind); return; }
     const many = LIST.length > 1;
     app.innerHTML = `
-      <section class="detail page">
+      <section class="detail page" id="detail">
         <div class="detail__text">
           <header>
             <p class="eyebrow" id="d-eyebrow"></p>
@@ -241,7 +241,7 @@
           </div>
         </div>
         <div class="ipod">
-          <div class="ipod__screen" id="d-screen" aria-live="polite"></div>
+          <div class="ipod__screen" id="d-screen" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Try live preview"></div>
           <div class="wheel" role="group" aria-label="iPod controls">
             <button type="button" class="wheel__btn wheel__btn--menu" data-act="menu" aria-label="Menu: back to all ${word}s"><span class="wheel__glyph">MENU</span></button>
             <button type="button" class="wheel__btn wheel__btn--prev" data-act="prev" aria-label="Previous ${word}"${many ? "" : " disabled"}><span class="wheel__glyph">${CHEV_L}</span></button>
@@ -256,13 +256,63 @@
       const p = LIST[i];
       $("d-eyebrow").textContent = (ex ? "Exercise " : "Project ") + (i + 1);
       $("d-title").textContent = p.title;
-      $("d-links").innerHTML = pill(ex ? "try now" : "view project", p.url, ex ? "pill--noarrow pill--big" : "pill--big") + (p.links || []).map(l => pill(l.label, l.url, "pill--quiet pill--big")).join("");
+      // Projects always get a Concept button: fill in its link in portfolio-data.js (a  concept: "..."  field, or a links entry labelled "Concept"). No link yet = dashed, unclickable.
+      const extra = (p.links || []).slice();
+      if (!ex && !extra.some(l => /concept/i.test(l.label))) extra.unshift({ label: "Concept", url: p.concept || "" });
+      $("d-links").innerHTML = pill(ex ? "try now" : "view project", p.url, ex ? "pill--noarrow pill--big" : "pill--big pill--diag") + extra.map(l => pill(l.label, l.url, "pill--quiet pill--big")).join("");
+      $("detail").dataset.kind = kind; $("detail").dataset.n = i + 1;   // lets the CSS size Project 3's label + title separately
       $("d-desc").className = "desc"; $("d-desc").innerHTML = paragraphs(p.desc);
-      $("d-screen").innerHTML = `<span class="ph">${esc(p.title)}</span>${img(p.thumb, p.title)}`;
+      $("d-screen").innerHTML = `<span class="ph">${esc(p.title)}</span>${img(p.thumb, p.title)}
+        <span class="ipod__hint" aria-hidden="true">Try live preview</span>
+        <span class="ipod__expand" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 3h7v7M10 21H3v-7M21 3l-7.5 7.5M3 21l7.5-7.5"/></svg></span>`;
       document.title = `${p.title} | Emma Li`;
       history.replaceState(null, "", "#/" + kind + "/" + (ex ? i + 1 : p.id));   // keeps the address in sync without piling up history
       if (animate) { const s = $("d-screen"); s.classList.remove("is-flash"); void s.offsetWidth; s.classList.add("is-flash"); }
     }
+    /* ---- live preview: the iPod screen grows into a big centred overlay (and shrinks back) ---- */
+    const screenEl = $("d-screen");
+    let pv = null, busy = false;
+    const T = reduced ? 0 : 420, EASE = "cubic-bezier(.2,.8,.2,1)";
+    const box = r => ({ left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px" });
+    function openPreview() {
+      if (pv || busy) return;
+      busy = true;
+      const p = LIST[i], from = screenEl.getBoundingClientRect();
+      pv = document.createElement("div"); pv.className = "preview";
+      pv.innerHTML = `
+        <div class="preview__frame" role="dialog" aria-modal="true" aria-label="Live preview: ${esc(p.title)}">
+          <div class="preview__bar">
+            <span class="preview__title">${esc(p.title)} &middot; live preview</span>
+            <span class="preview__actions">${p.url ? `<a class="preview__open" href="${esc(p.url)}" target="_blank" rel="noopener">open in new tab &#8599;</a>` : ""}<button type="button" class="preview__close">&#10005; close</button></span>
+          </div>
+          <div class="preview__body"><span class="ph">${esc(p.title)}</span>${img(p.thumb, p.title)}</div>
+        </div>`;
+      document.body.appendChild(pv);
+      const frame = pv.querySelector(".preview__frame"), body = pv.querySelector(".preview__body"), to = frame.getBoundingClientRect();
+      screenEl.style.visibility = "hidden";
+      pv.animate([{ opacity: 0 }, { opacity: 1 }], { duration: T, easing: "ease-out" });
+      frame.animate([{ ...box(from), borderRadius: "6px" }, { ...box(to), borderRadius: "12px" }], { duration: T, easing: EASE }).onfinish = () => {
+        busy = false; pv.classList.add("is-ready");
+        if (p.url) { const f = document.createElement("iframe"); f.title = p.title + " (live preview)"; f.allow = "autoplay; fullscreen; clipboard-write"; f.src = p.url; body.appendChild(f); }
+        else body.insertAdjacentHTML("beforeend", '<p class="preview__soon">Live preview coming soon.<br>Add this item\'s <code>url</code> in portfolio-data.js.</p>');
+        pv.querySelector(".preview__close").focus();
+      };
+      pv.addEventListener("click", e => { if (!frame.contains(e.target)) closePreview(); });   // click outside the frame
+      pv.querySelector(".preview__close").addEventListener("click", closePreview);
+    }
+    function closePreview() {
+      if (!pv || busy) return;
+      busy = true;
+      const frame = pv.querySelector(".preview__frame"), from = frame.getBoundingClientRect(), to = screenEl.getBoundingClientRect(), box0 = pv;
+      pv.classList.remove("is-ready"); pv.querySelectorAll("iframe, .preview__soon").forEach(n => n.remove());
+      pv.animate([{ opacity: 1 }, { opacity: 0 }], { duration: T, easing: "ease-in", fill: "forwards" });
+      frame.animate([{ ...box(from), borderRadius: "12px" }, { ...box(to), borderRadius: "6px" }], { duration: T, easing: EASE, fill: "forwards" }).onfinish = () => {
+        box0.remove(); pv = null; busy = false; screenEl.style.visibility = ""; screenEl.focus({ preventScroll: true });
+      };
+    }
+    screenEl.addEventListener("click", openPreview);
+    screenEl.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openPreview(); } });
+
     const act = {
       menu: () => { location.hash = "#/" + kind; },
       prev: () => show(i - 1, true),
@@ -270,9 +320,10 @@
       play: () => { const u = LIST[i].url; if (u) location.href = u; else $("d-links").firstElementChild.animate([{ transform: "translateX(-5px)" }, { transform: "translateX(5px)" }, { transform: "none" }], 250); },
     };
     app.querySelector(".wheel").addEventListener("click", e => { const b = e.target.closest("[data-act]"); if (b) act[b.dataset.act](); });
-    const onKey = e => { if (e.key === "ArrowLeft") act.prev(); else if (e.key === "ArrowRight") act.next(); else if (e.key === "Escape") act.menu(); };
+    const onKey = e => { if (pv || busy) { if (e.key === "Escape") closePreview(); return; }   // while the preview is open, only Esc (close) does anything
+      if (e.key === "ArrowLeft") act.prev(); else if (e.key === "ArrowRight") act.next(); else if (e.key === "Escape") act.menu(); };
     document.addEventListener("keydown", onKey);
-    cleanup = () => document.removeEventListener("keydown", onKey);
+    cleanup = () => { document.removeEventListener("keydown", onKey); if (pv) { pv.remove(); pv = null; } };
     show(i, false);
   }
 
