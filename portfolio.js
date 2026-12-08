@@ -12,9 +12,12 @@
 
   // Pink pill link. With no url it becomes a disabled "link coming soon" pill.
   // extra classes: "pill--quiet" = lighter style with no arrow, "pill--noarrow" = no arrow, "pill--diag" = diagonal arrow (opens another site), "pill--big" = larger.
-  const pill = (label, url, extra = "") => url
-    ? `<a class="pill ${extra}" href="${esc(url)}">${esc(label)}${/quiet|noarrow/.test(extra) ? "" : ` <span class="pill__arrows" aria-hidden="true">${/diag/.test(extra) ? "&#8599;" : "&gt;"}</span>`}</a>`
-    : `<span class="pill ${extra}" aria-disabled="true" title="Link coming soon">${esc(label)}</span>`;   // no url yet: dashed, not clickable
+  const pill = (label, url, extra = "") => {
+    const arrow = /quiet|noarrow/.test(extra) ? "" : ` <span class="pill__arrows" aria-hidden="true">${/diag/.test(extra) ? "&#8599;" : "&gt;"}</span>`;
+    return url
+      ? `<a class="pill ${extra}" href="${esc(url)}">${esc(label)}${arrow}</a>`
+      : `<span class="pill ${extra}" aria-disabled="true" title="Link coming soon">${esc(label)}${arrow}</span>`;
+  };
 
   // Two identical halves so the CSS scroll (-50%) loops with no jump.
   const ascii = () => {
@@ -28,7 +31,7 @@
       <a class="folder" href="${esc(f.href)}" aria-label="${esc(f.label)}">
         <span class="folder__back"></span>
         <span class="folder__papers" aria-hidden="true">${(f.papers || []).slice(0, 3).map(p => `<span class="paper">${img(p)}</span>`).join("")}</span>
-        <span class="folder__front"><span class="folder__label">${esc(f.label)}</span></span>
+        <span class="folder__front"></span><span class="folder__label">${esc(f.label)}</span>
       </a>`).join("");
     app.innerHTML = `
       <section class="home page">
@@ -259,7 +262,7 @@
       // Projects always get a Concept button: fill in its link in portfolio-data.js (a  concept: "..."  field, or a links entry labelled "Concept"). No link yet = dashed, unclickable.
       const extra = (p.links || []).slice();
       if (!ex && !extra.some(l => /concept/i.test(l.label))) extra.unshift({ label: "Concept", url: p.concept || "" });
-      $("d-links").innerHTML = pill(ex ? "try now" : "view project", p.url, ex ? "pill--noarrow pill--big" : "pill--big pill--diag") + extra.map(l => pill(l.label, l.url, "pill--quiet pill--big")).join("");
+      $("d-links").innerHTML = pill(ex ? "view exercise" : "view project", p.url, "pill--big pill--diag") + extra.map(l => pill(l.label, l.url, "pill--quiet pill--big")).join("");
       $("detail").dataset.kind = kind; $("detail").dataset.n = i + 1;   // lets the CSS size Project 3's label + title separately
       $("d-desc").className = "desc"; $("d-desc").innerHTML = paragraphs(p.desc);
       $("d-screen").innerHTML = `<span class="ph">${esc(p.title)}</span>${img(p.thumb, p.title)}

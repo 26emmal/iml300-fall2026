@@ -88,8 +88,10 @@ img { display: block; }
 .homebtn[hidden] { display: none; }
 
 /* ===================== SHARED: headings + scrolling ASCII ===================== */
-.heading { margin: 0; color: var(--cyan); font-weight: 400; font-size: clamp(3rem, 5vw, 5.5rem); letter-spacing: .02em; text-transform: uppercase; line-height: 1.1; }
-.ascii { overflow: hidden; white-space: pre; color: var(--cyan); font-size: clamp(1.1rem, 1.8vw, 1.6rem); line-height: 1.4; user-select: none; }
+.heading { margin: 0; color: var(--cyan); font-weight: 800; font-size: clamp(3rem, 5vw, 5.5rem); letter-spacing: .04em; text-transform: uppercase; line-height: 1.1; filter: url(#pixelate); }   /* page titles: bold + pixel mosaic, same as PORTFOLIO */
+.ascii { -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,.55) 1px, #000 1px), linear-gradient(to bottom, rgba(0,0,0,.55) 1px, #000 1px); mask-image: linear-gradient(to right, rgba(0,0,0,.55) 1px, #000 1px), linear-gradient(to bottom, rgba(0,0,0,.55) 1px, #000 1px);
+  -webkit-mask-size: 4px 4px; mask-size: 4px 4px; -webkit-mask-composite: source-in; mask-composite: intersect;   /* subtle pixel grid (1px dim lines every 4px) over the scrolling symbols: lower .55 = stronger */
+  overflow: hidden; white-space: pre; color: var(--cyan); font-size: clamp(1.1rem, 1.8vw, 1.6rem); line-height: 1.4; user-select: none; }
 .ascii__track { display: flex; width: max-content; animation: asciiScroll 80s linear infinite; }
 .ascii__track > span { flex: none; }
 @keyframes asciiScroll { to { transform: translateX(-50%); } }
@@ -111,7 +113,7 @@ img { display: block; }
 
 /* ===================== HOME ===================== */
 .home { min-height: calc(100vh - 2 * var(--pad-y)); display: flex; flex-direction: column; }
-.kicker { margin: 0; color: var(--cyan); font-size: clamp(2rem, 4vw, 3.4rem); letter-spacing: .02em; line-height: 1.1; }
+.kicker { margin: 0; color: var(--cyan); font-weight: 800; font-size: clamp(2rem, 4vw, 3.4rem); letter-spacing: .04em; line-height: 1.1; filter: url(#pixelate); }   /* bold + pixel mosaic (see the "pixelate" filter in index.html) */
 .home .ascii { font-size: clamp(1.3rem, 2.3vw, 2.1rem); }
 .home__main { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: clamp(.5rem, 2vh, 1.5rem); padding-bottom: 2vh; }
 .name { margin: 0; text-align: center; color: var(--pink); font-family: var(--font-name); font-weight: var(--name-weight); line-height: .95; letter-spacing: var(--name-tracking); cursor: default; user-select: none; white-space: nowrap;
@@ -126,14 +128,14 @@ img { display: block; }
   color: #052630; text-decoration: none; transform-origin: 50% 100%; outline: none;
   transition: transform .4s cubic-bezier(.3, .8, .3, 1); }                         /* going back down: no overshoot (an overshoot made a white edge peek out) */
 .folder::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 40px; }   /* keeps the hover steady while the folder lifts */
-.folder__back { position: absolute; inset: 14% 0 0 0; z-index: 1; border-radius: 0 9% 9% 9%; background: var(--cyan-deep); }
+.folder__back { position: absolute; inset: 14% 0 0 0; z-index: 1; border-radius: 0 9% 9% 9%; background: var(--cyan-deep); filter: url(#pixelate-fine); }   /* very slight pixel stepping on the folder shape: remove this filter to go back to smooth */
 .folder__back::before { content: ""; position: absolute; left: 0; bottom: calc(100% - 1px); width: 42%; height: 20%; background: var(--cyan-deep); border-radius: 12px 28px 0 0; }
-.folder__front { position: absolute; inset: 24% 0 0 0; z-index: 3; border-radius: 9%; display: grid; place-items: center;
+.folder__front { position: absolute; inset: 24% 0 0 0; z-index: 3; border-radius: 9%; filter: url(#pixelate-fine);
   background: linear-gradient(180deg, #a6f4ff, var(--cyan) 65%, #4fd6ee); box-shadow: 0 -3px 10px rgba(0,0,0,.18), inset 0 0 0 2px rgba(255,255,255,.35); overflow: hidden; }
-.folder__front::before { content: ""; position: absolute; inset: 0; pointer-events: none;   /* tiny pixel dots fading out downward: ties the folders to the pixel glow */
+.folder__label::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 9%; pointer-events: none;   /* tiny pixel dots fading out downward: ties the folders to the pixel glow */
   background: conic-gradient(from 90deg at 1px 1px, rgba(255,255,255,.75) 25%, transparent 0) 0 0 / 4px 4px;
   -webkit-mask-image: linear-gradient(to bottom, #000 0 12%, rgba(0,0,0,.6) 0 24%, rgba(0,0,0,.3) 0 38%, transparent 0); mask-image: linear-gradient(to bottom, #000 0 12%, rgba(0,0,0,.6) 0 24%, rgba(0,0,0,.3) 0 38%, transparent 0); }
-.folder__label { font-size: calc(var(--fw) * .14); font-weight: 700; letter-spacing: .01em; color: #000; text-shadow: none; transition: color .25s, text-shadow .25s; }   /* black by default */
+.folder__label { position: absolute; inset: 24% 0 0 0; z-index: 4; display: grid; place-items: center; pointer-events: none; font-size: calc(var(--fw) * .14); font-weight: 700; letter-spacing: .01em; color: #000; text-shadow: none; transition: color .25s, text-shadow .25s; }   /* black by default */
 .folder:hover .folder__label, .folder:focus-visible .folder__label { color: var(--pink); text-shadow: 2px 0 0 rgba(255,92,192,.55), -2px 0 0 rgba(255,92,192,.55), 0 2px 0 rgba(255,92,192,.55), 0 -2px 0 rgba(255,92,192,.55), 4px 0 0 rgba(255,92,192,.2), -4px 0 0 rgba(255,92,192,.2), 0 4px 0 rgba(255,92,192,.2), 0 -4px 0 rgba(255,92,192,.2); }   /* glowing pink on hover */
 .folder__papers { position: absolute; left: 14%; right: 14%; bottom: 6%; height: 80%; z-index: 2; clip-path: inset(-500% -300% -6% -300%); }   /* nothing can poke out below the folder */
 .paper { position: absolute; left: 0; bottom: 0; width: 100%; aspect-ratio: 1 / 1; background: #fff; border: 1px solid #bbb; overflow: hidden; box-shadow: 0 3px 10px rgba(0,0,0,.35);
@@ -167,14 +169,13 @@ img { display: block; }
 /* ===================== PROJECT DETAIL + IPOD ===================== */
 .detail { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 44vw); gap: clamp(1.25rem, 4vw, 4rem); align-items: stretch; min-height: calc(100vh - 2 * var(--pad-y) - 3.5rem); }
 .detail__text { display: flex; flex-direction: column; gap: .6rem; min-width: 0; }
-.detail .heading { font-size: clamp(1.9rem, 3.2vw, 2.9rem); }
 .eyebrow { margin: 0; color: var(--pink); font-size: clamp(1.5rem, 2.6vw, 2.3rem); line-height: 1.1; }
 .detail__body { flex: 1; margin: 0; display: flex; flex-direction: column; gap: clamp(1.25rem, 3vh, 2rem); padding: 1rem 0 .5rem; }   /* description floats in the middle, buttons sit at the bottom */
 .desc { margin: auto 0; max-width: 36ch; font-size: clamp(1.1rem, 1.7vw, 1.5rem); line-height: 1.65; }
 .desc p { margin: 0 0 1em; }
 .ipod { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; align-self: start; gap: clamp(1.25rem, 4vh, 2.5rem);
   margin: 0; padding: clamp(.5rem, 2vh, 1.5rem) 0 0; }   /* the screen floats with padding around it, centred above the wheel */
-.ipod__screen { position: relative; width: 88%; aspect-ratio: 8 / 5; background: #fff; overflow: hidden; border-radius: 6px; outline: 1.5px solid rgba(255,255,255,.55); outline-offset: 0; cursor: pointer; transition: outline-color .2s; }   /* inset screen: change 88% to resize */
+.ipod__screen { position: relative; width: 92%; aspect-ratio: 16 / 9; background: #fff; overflow: hidden; border-radius: 6px; outline: 1.5px solid rgba(255,255,255,.55); outline-offset: 0; cursor: pointer; transition: outline-color .2s; }   /* inset screen: change 92% to resize, 16 / 9 for the shape */
 .ipod__screen:hover, .ipod__screen:focus-visible { outline-color: var(--pink); }
 .ipod__screen .ph { position: absolute; inset: 0; display: grid; place-items: center; color: #999; padding: 1rem; text-align: center; }
 .ipod__screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -205,9 +206,9 @@ img { display: block; }
 .preview__soon { position: absolute; inset: 0; margin: 0; display: grid; place-content: center; text-align: center; gap: .4rem; background: #000; color: var(--text); font-size: clamp(1.1rem, 1.8vw, 1.5rem); line-height: 1.5; }
 .preview__soon code { color: var(--cyan); }
 
-/* Project 3 (Hyperpop): bigger label + title */
-.detail[data-kind="projects"][data-n="3"] .eyebrow { font-size: clamp(2.1rem, 3.8vw, 3.5rem); }
-.detail[data-kind="projects"][data-n="3"] .heading { font-size: clamp(3rem, 5.4vw, 5rem); }
+/* project AND exercise spotlight pages: the big label + title */
+.detail .eyebrow { font-size: clamp(2.1rem, 3.8vw, 3.5rem); }
+.detail .heading { font-size: clamp(3rem, 5.4vw, 5rem); }
 
 /* click wheel: HTML buttons clipped to wedges, glowing glyphs */
 .wheel { position: relative; width: min(70%, 38vh, 440px); aspect-ratio: 1; border: 1.5px solid rgba(255,255,255,.85); border-radius: 50%; overflow: hidden; }
@@ -256,20 +257,20 @@ img { display: block; }
 .ex-card__thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .about-text { margin: 0; max-width: 46rem; font-size: clamp(1.05rem, 1.6vw, 1.3rem); line-height: 1.55; }
 /* Pecha Kucha section on the About page */
-.sub-heading { margin: clamp(.5rem, 2vh, 1.5rem) 0 0; font-weight: 400; font-size: clamp(1.8rem, 3vw, 2.8rem); letter-spacing: .02em; line-height: 1.1; }   /* a slightly smaller "ABOUT" */
+.sub-heading { margin: clamp(.5rem, 2vh, 1.5rem) 0 0; font-weight: 800; font-size: clamp(1.8rem, 3vw, 2.8rem); letter-spacing: .04em; line-height: 1.1; filter: url(#pixelate-fine); align-self: flex-start; }   /* a slightly smaller "ABOUT" */
 .sub-heading a { color: var(--cyan); text-decoration: underline; text-decoration-thickness: .06em; text-underline-offset: .14em; transition: color .2s; }
 .sub-heading a:hover, .sub-heading a:focus-visible { color: var(--pink-hot); outline: none; }   /* hover: teal to pink */
 .sub-heading .is-soon { color: var(--cyan); opacity: .55; text-decoration: underline dashed; text-underline-offset: .14em; }
 .pecha-text { color: var(--text); }
-.pecha-embed { position: relative; width: 100%; max-width: 64rem; aspect-ratio: 16 / 9; background: #fff; border: 1.5px solid rgba(255,255,255,.55); border-radius: 6px; overflow: hidden; margin-bottom: 1rem; }
+.pecha-embed { position: relative; width: 100%; max-width: 100rem; aspect-ratio: 16 / 9; background: #000; border: 1.5px solid rgba(255,255,255,.55); border-radius: 6px; overflow: hidden; margin-bottom: 1rem; }
 .pecha-embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .pecha-embed .ph { position: absolute; inset: 0; display: grid; place-items: center; padding: 1rem; text-align: center; color: #999; background: #0b0b0b; }
 
 /* ===================== SMALL SCREENS + REDUCED MOTION ===================== */
 @media (max-width: 800px) {
-  .detail { grid-template-columns: minmax(0, 1fr); }
+  .detail { grid-template-columns: minmax(0, 1fr) minmax(300px, 50vw);; }
   .ipod { order: -1; margin: 0; align-self: stretch; }   /* iPod first on phones */
-  .ipod__screen { max-width: 420px; }
+  .ipod__screen { max-width: none; }   /* was 420px: that cap is why changing the width % did nothing in narrow windows */
   .wheel { width: min(76%, 300px); }
   .home__main { justify-content: flex-start; padding-top: 1.5rem; }
   .ex-grid { grid-template-columns: minmax(0, 1fr); }
@@ -287,3 +288,6 @@ img { display: block; }
   .page { animation: none; }
   .folder, .paper, .thumb, .pill { transition: none; }
 }
+
+.pecha-embed { width: 100% !important; max-width: 1600px !important; height: auto !important; aspect-ratio: 16 / 9 !important; }
+.pecha-embed iframe { width: 100% !important; height: 100% !important; }
