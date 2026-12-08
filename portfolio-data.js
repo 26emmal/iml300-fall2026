@@ -70,3 +70,17 @@ const ABOUT = {
   pechaInfo: "Your short paragraph about the presentation.",
   pechaEmbed: "https://www.canva.com/design/DAHVBkBQDp4/Egci4x4Jxp38kYinKNhBXg/view?embed",
 };
+
+// <<< PLACEHOLDER TITLE >>> this is the big title at the top of every vibe coding page (it replaces "About" there). Change it!
+const VIBE_PAGE_TITLE = "Vibe Coding Websites";
+const VIBES = [
+  { title: "Vibe Site 1 (PLACEHOLDER)", desc: "Short paragraph about this website (FILL IN)", thumb: "assets/portfolio/vibe-1.jpg", url: "" },   // <<< FILL IN >>> title, desc, url
+  { title: "Vibe Site 2 (PLACEHOLDER)", desc: "Short paragraph about this website (FILL IN)", thumb: "assets/portfolio/vibe-2.jpg", url: "" },
+  { title: "Vibe Site 3 (PLACEHOLDER)", desc: "Short paragraph about this website (FILL IN)", thumb: "assets/portfolio/vibe-3.jpg", url: "" },
+  { title: "Vibe Site 4 (PLACEHOLDER)", desc: "Short paragraph about this website (FILL IN)", thumb: "assets/portfolio/vibe-4.jpg", url: "" },
+  { title: "Vibe Site 5 (PLACEHOLDER)", desc: "Short paragraph about this website (FILL IN)", thumb: "assets/portfolio/vibe-5.jpg", url: "" },
+  { title: "Vibe Site 6 (PLACEHOLDER)", desc: "Short paragraph about this website (FILL IN)", thumb: "assets/portfolio/vibe-6.jpg", url: "" },
+  { title: "Vibe Site 7 (PLACEHOLDER)", desc: "Short paragraph about this website (FILL IN)", thumb: "assets/portfolio/vibe-7.jpg", url: "" },
+  { title: "Vibe Site 8 (PLACEHOLDER)", desc: "Short paragraph about this website (FILL IN)", thumb: "assets/portfolio/vibe-8.jpg", url: "" },
+  { title: "Vibe Site 9 (PLACEHOLDER)", desc: "Short paragraph about this website (FILL IN)", thumb: "assets/portfolio/vibe-9.jpg", url: "" },
+];

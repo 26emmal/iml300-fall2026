@@ -42,7 +42,7 @@
 }
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); }
-body { min-height: 100vh; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+body { background: transparent; /* the black comes from <html> now, so the background stars/glows (z-index: -1..-3) can show */ min-height: 100vh; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
 a { color: inherit; }
 img { display: block; }
 .skip-link { position: absolute; left: -999px; top: 0; background: var(--cyan); color: #000; padding: .5rem 1rem; z-index: 99; }
@@ -56,14 +56,16 @@ img { display: block; }
    The ring follows each element's rounded corners (--glow-rad = that element's corner radius).
    Tweak: --glow-r (how far it reaches), --glow-op (how strong). Dot size: the "4px" / "6px" in the mask below. */
 :root { --glow-r: 32px; --glow-op: .95; }
-:is(.pill, .homebtn, .ex-card, .thumb__img, .folder) { position: relative; --glow-rad: 0px; }
+:is(.pill, .homebtn, .ex-card, .thumb__img, .folder) { position: relative; isolation: isolate; --glow-rad: 0px; }
+.page :is(p, h1, h2, h3, .thumb__cap, .ex-card__text) { position: relative; z-index: 2; }   /* text always above any neighbouring glow */
+.thumb__cap { text-shadow: 0 0 6px #000, 0 0 12px #000; }
 .pill, .homebtn { --glow-rad: 999px; }
 .ex-card { --glow-rad: 22px; }
 .folder { --glow-rad: calc(var(--fw) * .09); }
 .homebtn { position: fixed; }
 :is(.pill, .homebtn, .ex-card, .thumb__img, .folder)::before {
   content: ""; position: absolute; inset: calc(-1 * var(--glow-r)); border-radius: calc(var(--glow-rad) + var(--glow-r));
-  pointer-events: none; opacity: 0; transition: opacity .35s steps(5);
+  pointer-events: none; opacity: 0; transition: opacity .35s steps(5); z-index: -1;
   /* 4 rounded bands, faint at the outside and strongest next to the element (solid dim pinks, made into dots by the mask) */
   box-shadow:
     inset 0 0 0 calc(var(--glow-r) * .25) rgb(48,11,31),
@@ -94,7 +96,7 @@ img { display: block; }
   overflow: hidden; white-space: pre; color: var(--cyan); font-size: clamp(1.1rem, 1.8vw, 1.6rem); line-height: 1.4; user-select: none; }
 .ascii__track { display: flex; width: max-content; animation: asciiScroll 80s linear infinite; }
 .ascii__track > span { flex: none; }
-@keyframes asciiScroll { to { transform: translateX(-50%); } }
+@keyframes asciiScroll { from { transform: translateX(-50%); } to { transform: translateX(0); } }
 
 /* ===================== SHARED: pink link "pill" buttons ===================== */
 .pill { display: inline-flex; align-items: center; gap: .55em; padding: .5em 1.2em; border: 2px solid var(--pink); border-radius: 999px; color: var(--pink);
@@ -114,6 +116,7 @@ img { display: block; }
 /* ===================== HOME ===================== */
 .home { min-height: calc(100vh - 2 * var(--pad-y)); display: flex; flex-direction: column; }
 .kicker { margin: 0; color: var(--cyan); font-weight: 800; font-size: clamp(2rem, 4vw, 3.4rem); letter-spacing: .04em; line-height: 1.1; filter: url(#pixelate); }   /* bold + pixel mosaic (see the "pixelate" filter in index.html) */
+.home .kicker { text-align: center; }   /* PORTFOLIO centered at the top */
 .home .ascii { font-size: clamp(1.3rem, 2.3vw, 2.1rem); }
 .home__main { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: clamp(.5rem, 2vh, 1.5rem); padding-bottom: 2vh; }
 .name { margin: 0; text-align: center; color: var(--pink); font-family: var(--font-name); font-weight: var(--name-weight); line-height: .95; letter-spacing: var(--name-tracking); cursor: default; user-select: none; white-space: nowrap;
@@ -121,6 +124,32 @@ img { display: block; }
 .name.is-buzzing { filter: url(#buzz); }    /* the hover "tremble" (animated in portfolio.js) */
 /* while hovered, the name becomes a mask for a moving teal glow (see portfolio.js: paintGlow) */
 .name.is-live { color: transparent; -webkit-text-fill-color: transparent; -webkit-background-clip: text; background-clip: text; }
+/* hover halo behind the name: a full-screen pixel canvas drawn by portfolio.js (paintHalo) from the same trail as the teal glow, just wider.
+   The dot mask gives it the pixel-gradient texture. Strength/size: haloStrength / haloRadius in the BUZZ settings in portfolio.js. */
+.name-halo { position: fixed; left: 0; top: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; image-rendering: pixelated;
+  -webkit-mask-image: conic-gradient(from 90deg at 2px 2px, #000 25%, transparent 0), conic-gradient(from 90deg at 2px 2px, rgba(0,0,0,.8) 25%, transparent 0);
+          mask-image: conic-gradient(from 90deg at 2px 2px, #000 25%, transparent 0), conic-gradient(from 90deg at 2px 2px, rgba(0,0,0,.8) 25%, transparent 0);
+  -webkit-mask-size: 4px 4px, 6px 6px; mask-size: 4px 4px, 6px 6px; -webkit-mask-position: 0 0, 1px 3px; mask-position: 0 0, 1px 3px; }
+.home .name { z-index: 1; }   /* the folder pictures fan out IN FRONT of the name (the generic text rule near the top had pushed the name above them) */
+
+/* ====================================================================================================
+   BACKGROUND: SOFT COLOR GLOWS (every page) + PIXEL STARFIELD (home page only)
+   ---- 1) SOFT GLOWS: CSS only. To turn them off, comment out the  body::before { ... }  rule below. ----
+   ---- 2) STARFIELD: drawn by portfolio.js. To turn it off, comment out  setupBackground();  in portfolio.js (the .bg-stars rule can stay). ----
+   ==================================================================================================== */
+/* the stars: a canvas made by portfolio.js (home page only), sitting behind everything */
+/*.bg-stars { position: fixed; left: 0; top: 0; width: 100%; height: 100%; z-index: -2; pointer-events: none; image-rendering: pixelated; }
+/* the soft glows: faint PINK in the top-right corner and faint TEAL in the bottom-left, fading out in hard steps and made of tiny dots.
+   COLORS: change the two --bg-... numbers (r, g, b).  STRENGTH: change the .20 and .16 (the first number in each gradient). SIZE: change the 60vmax. */
+body::before { content: ""; position: fixed; left: 0; top: 0; width: 100%; height: 100%; z-index: -3; pointer-events: none;
+  --bg-pink: 255, 70, 170; --bg-teal: 95, 227, 255;
+  background:
+    radial-gradient(circle 60vmax at 100% 0%, rgba(var(--bg-pink), .20) 0 10%, rgba(var(--bg-pink), .15) 10% 20%, rgba(var(--bg-pink), .10) 20% 32%, rgba(var(--bg-pink), .06) 32% 46%, rgba(var(--bg-pink), .025) 46% 62%, transparent 62%),
+    radial-gradient(circle 60vmax at 0% 100%, rgba(var(--bg-teal), .16) 0 10%, rgba(var(--bg-teal), .12) 10% 20%, rgba(var(--bg-teal), .08) 20% 32%, rgba(var(--bg-teal), .05) 32% 46%, rgba(var(--bg-teal), .02) 46% 62%, transparent 62%);
+  -webkit-mask-image: conic-gradient(from 90deg at 2px 2px, #000 25%, transparent 0), conic-gradient(from 90deg at 2px 2px, rgba(0,0,0,.8) 25%, transparent 0);
+          mask-image: conic-gradient(from 90deg at 2px 2px, #000 25%, transparent 0), conic-gradient(from 90deg at 2px 2px, rgba(0,0,0,.8) 25%, transparent 0);
+  -webkit-mask-size: 4px 4px, 6px 6px; mask-size: 4px 4px, 6px 6px; -webkit-mask-position: 0 0, 1px 3px; mask-position: 0 0, 1px 3px; }
+/* ================= END BACKGROUND ================= */
 
 /* folders */
 .folders { display: flex; justify-content: center; align-items: flex-end; gap: clamp(1.25rem, 4vw, 4.5rem); padding-top: clamp(4rem, 14vh, 9rem); }
@@ -161,7 +190,7 @@ img { display: block; }
 .thumb__img { position: relative; display: block; aspect-ratio: 4 / 3; background: #fff; outline: 2px solid transparent; outline-offset: 4px; transition: outline-color .2s; }
 .thumb__img .ph { position: absolute; inset: 0; display: grid; place-items: center; color: #999; font-size: .95rem; text-align: center; padding: 1rem; }
 .thumb__img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.thumb__cap { display: block; margin-top: .8rem; color: var(--cyan); font-size: clamp(1.5rem, 2.4vw, 2.3rem); letter-spacing: .02em; transition: color .2s; }
+.thumb__cap { display: block; margin-top: 1.3rem; color: var(--cyan); font-size: clamp(1.5rem, 2.4vw, 2.3rem); letter-spacing: .02em; transition: color .2s; }
 .thumb:hover, .thumb:focus-visible { transform: translateY(-8px); }
 .thumb:hover .thumb__img, .thumb:focus-visible .thumb__img { outline-color: var(--pink); }
 .thumb:hover .thumb__cap, .thumb:focus-visible .thumb__cap { color: var(--pink-hot); }
@@ -255,9 +284,9 @@ img { display: block; }
 .ex-card .pill { align-self: flex-start; }
 .ex-card__thumb { position: relative; background: #d9d9d9; border-radius: 0 20px 20px 0; overflow: hidden; }
 .ex-card__thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.about-text { margin: 0; max-width: 46rem; font-size: clamp(1.05rem, 1.6vw, 1.3rem); line-height: 1.55; }
+.about-text { margin: 0; max-width: 70rem; font-size: clamp(1.05rem, 1.6vw, 1.3rem); line-height: 1.55; }
 /* Pecha Kucha section on the About page */
-.sub-heading { margin: clamp(.5rem, 2vh, 1.5rem) 0 0; font-weight: 800; font-size: clamp(1.8rem, 3vw, 2.8rem); letter-spacing: .04em; line-height: 1.1; filter: url(#pixelate-fine); align-self: flex-start; }   /* a slightly smaller "ABOUT" */
+.sub-heading { color: var(--cyan); margin: clamp(.5rem, 2vh, 1.5rem) 0 0; font-weight: 800; font-size: clamp(1.8rem, 3vw, 2.8rem); letter-spacing: .04em; line-height: 1.1; filter: url(#pixelate-fine); align-self: flex-start; }   /* a slightly smaller "ABOUT" */
 .sub-heading a { color: var(--cyan); text-decoration: underline; text-decoration-thickness: .06em; text-underline-offset: .14em; transition: color .2s; }
 .sub-heading a:hover, .sub-heading a:focus-visible { color: var(--pink-hot); outline: none; }   /* hover: teal to pink */
 .sub-heading .is-soon { color: var(--cyan); opacity: .55; text-decoration: underline dashed; text-underline-offset: .14em; }
@@ -265,6 +294,14 @@ img { display: block; }
 .pecha-embed { position: relative; width: 100%; max-width: 100rem; aspect-ratio: 16 / 9; background: #000; border: 1.5px solid rgba(255,255,255,.55); border-radius: 6px; overflow: hidden; margin-bottom: 1rem; }
 .pecha-embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .pecha-embed .ph { position: absolute; inset: 0; display: grid; place-items: center; padding: 1rem; text-align: center; color: #999; background: #0b0b0b; }
+
+/* About page: small scrolling thumbnails of the vibe coding websites */
+.vibes { margin: 0 calc(-1 * var(--pad-x)); padding: 1rem 0 1.2rem; }
+.vibes .strip__group { gap: clamp(.7rem, 1.2vw, 1.2rem); padding-right: clamp(.7rem, 1.2vw, 1.2rem); }
+.vibes .thumb { width: clamp(150px, 17vw, 300px); }   /* thumbnail size: make the 17vw smaller to fit more */
+.vibes .thumb__img { --glow-r: 16px; }
+.vibes .thumb__cap { margin-top: 1rem; font-size: clamp(.95rem, 1.3vw, 1.2rem); }
+.vibes .thumb:hover, .vibes .thumb:focus-visible { transform: translateY(-5px); }
 
 /* ===================== SMALL SCREENS + REDUCED MOTION ===================== */
 @media (max-width: 800px) {

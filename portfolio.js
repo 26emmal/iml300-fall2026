@@ -42,6 +42,55 @@
         </div>
       </section>`;
     setupBuzz(document.getElementById("name"));
+    setupBackground();   // <<< BACKGROUND: pixel starfield (home page only). To turn it off, put // at the start of this line. >>>
+  }
+
+  /* ====================================================================================================
+     HOME BACKGROUND: PIXEL STARFIELD      (this block + the matching block in portfolio.css. The soft corner glows are
+     CSS only and show on EVERY page: see the block in portfolio.css)
+     ----------------------------------------------------------------------------------------------------
+     HOW TO TURN IT OFF:  put  //  in front of the line  setupBackground();  in homePage() above.   That is all.
+     (To delete it for good: remove this block, the setupBackground(); line, and the CSS block.)
+     TO TURN OFF THE CORNER GLOWS instead: comment out the  body::before { ... }  rule in portfolio.css.
+     It only appears on the HOME page, and sits behind everything (it never blocks clicks).
+     ==================================================================================================== */
+  const BG = {
+    stars: true,                 // the pixel starfield (tiny squares drifting very slowly). false = off
+    starDensity: 9000,           // ONE star per this many square px of screen. SMALLER number = MORE stars (try 5000 for lots, 20000 for few)
+    starDrift: [3, 9],           // how slowly the stars float upward, px per second [slowest, fastest]
+    starAlpha: [0.25, 0.7],      // how bright the stars are [dimmest, brightest]. They do NOT blink, each star keeps its own brightness
+    starSizes: [3, 3, 3, 6],     // possible square sizes in px (a longer list of 3s = mostly tiny stars)
+    starColors: ["#5fe3ff", "#5fe3ff", "#ff5cc0", "#ffffff"],   // star colors (teal, pink, white)
+    plusChance: 0.1,             // how many stars are little "+" shapes instead of squares (0.1 = 10%)
+  };
+  function setupBackground() {
+    if (!BG.stars) return;
+    // --- the starfield: a full-screen canvas BEHIND the page. Each star snaps to a 3px grid so it stays crisp and pixel-like.
+    const cv = document.createElement("canvas"), c = cv.getContext("2d");
+    cv.className = "bg-stars"; cv.setAttribute("aria-hidden", "true"); document.body.appendChild(cv);
+    const rnd = (a, b) => a + Math.random() * (b - a), pick = arr => arr[Math.floor(Math.random() * arr.length)];
+    let stars = [], raf = 0, last = 0;
+    const make = () => {
+      cv.width = innerWidth; cv.height = innerHeight;
+      stars = Array.from({ length: Math.round(innerWidth * innerHeight / BG.starDensity) }, () => ({
+        x: rnd(0, cv.width), y: rnd(0, cv.height), s: pick(BG.starSizes), color: pick(BG.starColors),
+        a: Math.round(rnd(...BG.starAlpha) * 4) / 4,       // brightness in a few hard steps (matches the pixel look)
+        vy: -rnd(...BG.starDrift), plus: Math.random() < BG.plusChance }));
+    };
+    const draw = dt => {
+      c.clearRect(0, 0, cv.width, cv.height);
+      for (const s of stars) {
+        s.y += s.vy * dt; if (s.y < -12) { s.y = cv.height + 12; s.x = rnd(0, cv.width); }   // drifts up, re-enters at the bottom
+        const x = Math.round(s.x / 3) * 3, y = Math.round(s.y / 3) * 3;
+        c.globalAlpha = s.a; c.fillStyle = s.color;
+        if (s.plus) { c.fillRect(x, y - 3, 3, 3); c.fillRect(x - 3, y, 3, 3); c.fillRect(x, y, 3, 3); c.fillRect(x + 3, y, 3, 3); c.fillRect(x, y + 3, 3, 3); }
+        else c.fillRect(x, y, s.s, s.s);
+      }
+    };
+    const tick = now => { const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now; draw(dt); raf = requestAnimationFrame(tick); };
+    make(); window.addEventListener("resize", make);
+    if (reduced) draw(0); else raf = requestAnimationFrame(tick);   // reduced-motion setting: stars just sit still
+    const prev = cleanup; cleanup = () => { prev(); cancelAnimationFrame(raf); window.removeEventListener("resize", make); cv.remove(); };
   }
 
   // The name's hover effect: (1) a smooth "tremble" (an SVG noise filter that slides past the letters, defined in index.html),
@@ -67,6 +116,20 @@
     particleDrift: 14,        // how far (px/s) a sparkle slowly creeps away from the text
     particleJitter: 3,        // how much each sparkle shakes in place, px (this is what adds to the tremble)
     maxParticles: 240,
+    // --- pixel TRAIL: the same little squares and "+" shapes the old sparkles used, but left behind the cursor as it moves over the name ---
+    trailSpacing: 14,         // a new batch of pixels every this many px the cursor travels (smaller = denser trail)
+    trailPerStep: 2,          // pixels per batch
+    trailSpread: 12,          // how far (px) the pixels scatter around the cursor path
+    trailLifeMs: [450, 950],  // how long each trail pixel lives before fading out
+    // --- the big pink halo behind the name (an extension of the teal glow: it uses the same trail, just wider) ---
+    haloRadius: 460,          // how far the pink halo reaches around the cursor, px (the teal glow is glowRadius = 150)
+    haloScale: 1.14,          // the halo is a MAGNIFIED copy of the letters: 1 = same size as the text, 1.3 = much bigger
+    haloSpread: 70,           // how far the halo spreads out past the (magnified) letter edges, px. Bigger = softer and wider
+    haloFloor: 0.1,           // 0 = the halo exists ONLY in letter shapes. A little (0.1) lets a faint round haze fill the gaps
+    haloCell: 16,             // size of each pixel block in the halo, px (bigger = chunkier)
+    haloLevels: 6,            // number of hard steps from the edge to the center
+    haloStrength: 0.4,        // overall opacity (0 = invisible, 1 = solid). Keep it low so the text stays readable
+    haloRGB: "255,70,170",    // halo color
     colors: ["#5fe3ff", "#ff5cc0", "#ffffff", "#5fe3ff", "#ff5cc0"],   // sparkle colors
   };
 
@@ -80,6 +143,32 @@
     const ctx = canvas.getContext("2d");
     const fit = () => { const d = Math.min(2, devicePixelRatio || 1); canvas.width = innerWidth * d; canvas.height = innerHeight * d; ctx.setTransform(d, 0, 0, d, 0, 0); };
     fit(); window.addEventListener("resize", fit);
+    // Broad pink pixel halo BEHIND the name. It is drawn from the same cursor trail as the teal glow (so it has the same shape,
+    // just wider and softer), on a full-screen canvas sitting behind the page. Styled in portfolio.css: .name-halo
+    const halo = document.createElement("canvas"), hctx = halo.getContext("2d");
+    halo.className = "name-halo"; halo.setAttribute("aria-hidden", "true"); document.body.appendChild(halo);
+    const HALO = BUZZ.haloRGB.split(",").map(Number); let lastHalo = 0, haloMask = null;
+    // Build the halo's SHAPE: the name's letters drawn bigger, with soft stepped edges, at the halo's low resolution (one pixel = one block).
+    // The cursor trail then decides how strongly each part of that shape shows.
+    function buildHaloMask() {
+      haloMask = null;
+      if (!rects.length) return;
+      const cell = BUZZ.haloCell, cols = Math.max(1, Math.ceil(innerWidth / cell)), rows = Math.max(1, Math.ceil(innerHeight / cell));
+      const m = document.createElement("canvas"); m.width = cols; m.height = rows;
+      const g = m.getContext("2d"), cs = getComputedStyle(el), eb = el.getBoundingClientRect(), r0 = rects[0];
+      g.scale(1 / cell, 1 / cell);
+      g.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; g.textBaseline = "alphabetic"; g.textAlign = "left";
+      if ("letterSpacing" in g) g.letterSpacing = cs.letterSpacing === "normal" ? "0px" : cs.letterSpacing;
+      const asc = g.measureText("M").fontBoundingBoxAscent || r0.height * 0.8, base = r0.top + asc;
+      const cx = eb.left + eb.width / 2, cy = r0.top + r0.height / 2;
+      g.translate(cx, cy); g.scale(BUZZ.haloScale, BUZZ.haloScale); g.translate(-cx, -cy);   // magnify around the middle of the name
+      g.lineJoin = "round"; g.fillStyle = g.strokeStyle = "#000";
+      const S = BUZZ.haloSpread;
+      [[2, .28], [1.4, .30], [.8, .35]].forEach(([k, a]) => { g.globalAlpha = a; g.lineWidth = S * k; g.strokeText(el.textContent, r0.left, base); });   // 3 stepped rings around the letters
+      g.globalAlpha = 1; g.fillText(el.textContent, r0.left, base);                             // the letters themselves
+      const d = g.getImageData(0, 0, cols, rows).data; haloMask = { cols, rows, a: new Float32Array(cols * rows) };
+      for (let i = 0; i < cols * rows; i++) haloMask.a[i] = d[i * 4 + 3] / 255;
+    }
 
     const rand = (a, b) => a + Math.random() * (b - a), pick = arr => arr[Math.floor(Math.random() * arr.length)];
     let raf = 0, hovering = false, amount = 0, last = 0, rects = [], parts = [], carry = 0;
@@ -151,6 +240,42 @@
       el.style.backgroundImage = `url(${px.toDataURL()})`;
       el.style.backgroundSize = "100% 100%"; el.style.backgroundRepeat = "no-repeat"; el.style.imageRendering = "pixelated";
     }
+    function paintHalo(now) {
+      if (now - lastHalo < 1000 / BUZZ.pixelFps) return;
+      lastHalo = now;
+      const cell = BUZZ.haloCell, cols = Math.max(1, Math.ceil(innerWidth / cell)), rows = Math.max(1, Math.ceil(innerHeight / cell));
+      if (halo.width !== cols || halo.height !== rows) { halo.width = cols; halo.height = rows; }
+      const eb = el.getBoundingClientRect(), field = new Float32Array(cols * rows), R = BUZZ.haloRadius;
+      for (let k = 0; k < trail.length; k++) {
+        const p = trail[k], life = 1 - (now - p.t) / BUZZ.glowTrailMs, a = Math.pow(life, 1.3), r = R * (0.6 + 0.4 * life);
+        const cx = eb.left + p.x, cy = eb.top + p.y;
+        const c0 = Math.max(0, Math.floor((cx - r) / cell)), c1 = Math.min(cols - 1, Math.ceil((cx + r) / cell));
+        const r0 = Math.max(0, Math.floor((cy - r) / cell)), r1 = Math.min(rows - 1, Math.ceil((cy + r) / cell));
+        for (let y = r0; y <= r1; y++) for (let x = c0; x <= c1; x++) {
+          const d = Math.hypot((x + 0.5) * cell - cx, (y + 0.5) * cell - cy) / r;
+          if (d < 1) { const v = a * Math.pow(1 - d, 1.2); if (v > field[y * cols + x]) field[y * cols + x] = v; }
+        }
+      }
+      const im = hctx.createImageData(cols, rows), data = im.data, L = BUZZ.haloLevels, hm = haloMask && haloMask.cols === cols && haloMask.rows === rows ? haloMask.a : null;
+      for (let i = 0; i < cols * rows; i++) {
+        const shape = hm ? Math.max(hm[i], BUZZ.haloFloor) : 1;                      // letter-shaped (plus an optional faint round haze)
+        const v = Math.round(Math.min(1, field[i] * shape) * L) / L;                        // hard steps, like the teal glow
+        data[i * 4] = HALO[0]; data[i * 4 + 1] = HALO[1]; data[i * 4 + 2] = HALO[2]; data[i * 4 + 3] = v * BUZZ.haloStrength * 255;
+      }
+      hctx.putImageData(im, 0, 0);
+    }
+    let trailPos = null;
+    function spawnTrail() {
+      const eb = el.getBoundingClientRect(), x = eb.left + lead.x, y = eb.top + lead.y;
+      if (!trailPos) trailPos = { x, y };
+      if (Math.hypot(x - trailPos.x, y - trailPos.y) < BUZZ.trailSpacing) return;      // only leave pixels while the cursor is moving
+      trailPos = { x, y };
+      for (let k = 0; k < BUZZ.trailPerStep && parts.length < BUZZ.maxParticles; k++) {
+        const ang = rand(0, 6.2832), sp = rand(0, BUZZ.particleDrift), S = BUZZ.trailSpread;
+        parts.push({ x: x + rand(-S, S), y: y + rand(-S, S), vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, born: performance.now(), life: rand(...BUZZ.trailLifeMs),
+          size: pick(BUZZ.particleSizes), color: pick(BUZZ.colors), plus: Math.random() < 0.28, jx: 0, jy: 0, nextJ: 0 });
+      }
+    }
     function loop(now) {
       const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
       amount += ((hovering ? 1 : 0) - amount) * Math.min(1, dt * 9);
@@ -170,7 +295,11 @@
         light.setAttribute("pointsAtX", lead.x.toFixed(1)); light.setAttribute("pointsAtY", lead.y.toFixed(1));
       }
       paintGlow(now);
-      if (hovering) { carry += BUZZ.particlesPerSec * dt; const n = Math.floor(carry); carry -= n; spawn(n); }
+      paintHalo(now);
+      // OLD EFFECT (sparkles popping off the letters), switched off. To bring it back, remove the // in front of the next line:
+      // if (hovering) { carry += BUZZ.particlesPerSec * dt; const n = Math.floor(carry); carry -= n; spawn(n); }
+      // (the pixel trail is now site-wide: see CURSOR PIXEL TRAIL near the bottom of this file, so it is not drawn here any more)
+      // if (hovering && lead) spawnTrail();
       ctx.clearRect(0, 0, innerWidth, innerHeight);
       ctx.save(); parts = parts.filter(p => drawPart(p, now)); ctx.restore();
       if (!hovering && amount < 0.01 && !parts.length && !trail.length) { stop(); return; }
@@ -178,17 +307,17 @@
     }
     function stop() {
       cancelAnimationFrame(raf); raf = 0; last = 0; lead = null; trail = [];
-      el.classList.remove("is-buzzing", "is-live"); el.style.backgroundImage = ""; disp.setAttribute("scale", "0"); ctx.clearRect(0, 0, innerWidth, innerHeight);
+      el.classList.remove("is-buzzing", "is-live"); el.style.backgroundImage = ""; hctx.clearRect(0, 0, halo.width, halo.height); disp.setAttribute("scale", "0"); ctx.clearRect(0, 0, innerWidth, innerHeight);
     }
     const setTarget = e => { const r = el.getBoundingClientRect(); target = { x: e.clientX - r.left, y: e.clientY - r.top }; };
     el.addEventListener("mouseenter", e => {
-      hovering = true; measure(); setTarget(e); lead = { ...target };
+      hovering = true; trailPos = null; measure(); buildHaloMask(); setTarget(e); lead = { ...target };
       el.style.backgroundImage = `linear-gradient(rgb(${BUZZ.pinkRGB}), rgb(${BUZZ.pinkRGB}))`; el.classList.add("is-buzzing", "is-live");
       if (!raf) raf = requestAnimationFrame(loop);
     });
     el.addEventListener("mousemove", setTarget);
     el.addEventListener("mouseleave", () => { hovering = false; });
-    cleanup = () => { stop(); window.removeEventListener("resize", fit); canvas.remove(); };
+    cleanup = () => { stop(); window.removeEventListener("resize", fit); canvas.remove(); halo.remove(); };
   }
 
   /* ------------------------------ PROJECTS (thumbnail strip) ------------------------------ */
@@ -348,19 +477,177 @@
       </section>`;
   }
   function aboutPage() {
-    // Pecha Kucha section. Its link is the first entry in ABOUT.links; optional extra fields in portfolio-data.js:
-    //   pechaInfo: "short paragraph about the presentation",   pechaEmbed: "Canva embed link (Share > More > Embed)"
     const links = (ABOUT.links || []).slice(), pk = links.shift() || {};
     const info = ABOUT.pechaInfo || "Short paragraph about the Pecha Kucha presentation (FILL IN: what it covered, when, and for which class).";
+    const vibes = typeof VIBES !== "undefined" ? VIBES : [];   // the 9 vibe coding websites (see portfolio-data.js)
     app.innerHTML = `
       <section class="simple page">
         <h1 class="heading">About</h1>${ascii()}
         <p class="about-text">${esc(ABOUT.text)}</p>
+        ${vibes.length ? `<h2 class="sub-heading">Vibe Coding Exercises</h2> <div class="strip vibes" id="vstrip" aria-label="Vibe coding websites. Hover to pause."><div class="strip__track" id="vtrack"></div></div>` : ""}
         <h2 class="sub-heading">${pk.url ? `<a href="${esc(pk.url)}" target="_blank" rel="noopener">Pecha Kucha&#8599;</a>` : `<span class="is-soon" title="Link coming soon">Pecha Kucha&#8599;</span>`}</h2>
         <p class="about-text pecha-text">${esc(info)}</p>
         <div class="pecha-embed">${ABOUT.pechaEmbed ? `<iframe src="${esc(ABOUT.pechaEmbed)}" title="Pecha Kucha slideshow (live preview)" allow="fullscreen" allowfullscreen loading="lazy"></iframe>` : '<span class="ph">Canva slideshow goes here (FILL IN: pechaEmbed in portfolio-data.js)</span>'}</div>
         ${links.length ? `<div class="pill-row">${links.map(l => pill(l.label, l.url)).join("")}</div>` : ""}
       </section>`;
+    if (!vibes.length) return;
+    const track = document.getElementById("vtrack");
+    const item = (p, n, hidden) => `
+      <a class="thumb" href="#/about/${n + 1}"${hidden ? ' tabindex="-1" aria-hidden="true"' : ""}>
+        <span class="thumb__img"><span class="ph">${esc(p.title)}</span>${img(p.thumb, p.title)}</span>
+        <span class="thumb__cap">${esc(p.title)}</span>
+      </a>`;
+    const group = (copies, hidden) => `<div class="strip__group"${hidden ? ' aria-hidden="true"' : ""}>${Array.from({ length: copies }, (_, c) => vibes.map((p, n) => item(p, n, hidden || c > 0)).join("")).join("")}</div>`;
+    const build = copies => { track.innerHTML = group(copies, false) + group(copies, true); return track.firstElementChild.getBoundingClientRect().width; };
+    let copies = 1, w = build(copies);
+    while (w < window.innerWidth + 50 && copies < 12) w = build(++copies);
+    track.style.setProperty("--dur", Math.max(20, w / 45) + "s");   // ~45px per second. TWEAK: change 45 for faster/slower.
+  }
+
+  // One vibe coding website: like the About page minus Pecha Kucha, with the website embedded instead of Canva.
+   function vibePage(id) {
+    const vibes = typeof VIBES !== "undefined" ? VIBES : [];
+    const p = vibes[Number(id) - 1];
+    if (!p) { location.replace("#/about"); return; }
+    // <<< PLACEHOLDER >>> the big title is this site's "title" in VIBES (portfolio-data.js). Change it there (it is also the thumbnail caption).
+    app.innerHTML = `
+      <section class="simple page">
+        <h1 class="heading">${esc(p.title || "Website Name (PLACEHOLDER)")}</h1>${ascii()}
+        <p class="about-text">${esc(p.desc || "Short paragraph about this website (FILL IN)")}</p>
+        <div class="pill-row">${pill("open site", p.url, "pill--diag")}${pill("back to about", "#/about", "pill--quiet")}</div>
+        <div class="pecha-embed">${p.url ? `<iframe src="${esc(p.url)}" title="${esc(p.title)} (live preview)" allow="fullscreen" allowfullscreen loading="lazy"></iframe>` : '<span class="ph">Website embed goes here (FILL IN: url for this site in portfolio-data.js)</span>'}</div>
+      </section>`;
+    document.title = `${p.title} | Emma Li`;
+  }
+
+  /* ====================================================================================================
+     CURSOR PIXEL TRAIL (every page, anywhere on screen)
+     Little pixel squares and "+" shapes are left behind the mouse as it moves, then fade out in hard steps.
+     Settings: the trail... values in the BUZZ block at the top of this file (trailSpacing, trailPerStep, trailSpread, trailLifeMs),
+     and the sizes/colors are shared with the name's sparkles (particleSizes, colors).
+     TO TURN IT OFF: put // in front of the  setupCursorTrail();  line at the very bottom of this file.
+     ==================================================================================================== */
+  function setupCursorTrail() {
+    if (reduced) return;                                  // people who ask their computer for less motion get no trail
+    const cv = document.createElement("canvas"), c = cv.getContext("2d");
+    cv.setAttribute("aria-hidden", "true");
+    cv.style.cssText = "position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:90";   // above the page, never blocks clicks
+    document.body.appendChild(cv);
+    const fit = () => { cv.width = innerWidth; cv.height = innerHeight; };
+    fit(); window.addEventListener("resize", fit);
+    const rand = (a, b) => a + Math.random() * (b - a), pick = arr => arr[Math.floor(Math.random() * arr.length)];
+    let pts = [], last = null, raf = 0;
+    function frame(now) {
+      c.clearRect(0, 0, cv.width, cv.height);
+      pts = pts.filter(p => {
+        const age = (now - p.born) / p.life; if (age >= 1) return false;
+        p.x += p.vx / 60; p.y += p.vy / 60;
+        const s = p.size, x = Math.round(p.x / 3) * 3, y = Math.round(p.y / 3) * 3;
+        c.globalAlpha = Math.max(0.25, Math.ceil((1 - age) * 4) / 4); c.fillStyle = p.color;          // fades out in 4 hard steps (no blinking)
+        if (p.plus) { c.fillRect(x, y - s, s, s); c.fillRect(x - s, y, s, s); c.fillRect(x, y, s, s); c.fillRect(x + s, y, s, s); c.fillRect(x, y + s, s, s); }
+        else c.fillRect(x, y, s, s);
+        return true;
+      });
+      raf = pts.length ? requestAnimationFrame(frame) : 0;   // stops drawing when there is nothing left to show
+    }
+    window.addEventListener("mousemove", e => {
+      const x = e.clientX, y = e.clientY;
+      if (!last) last = { x, y };
+      if (Math.hypot(x - last.x, y - last.y) < BUZZ.trailSpacing) return;   // only leave pixels while the mouse is moving
+      last = { x, y };
+      for (let k = 0; k < BUZZ.trailPerStep && pts.length < 160; k++) {
+        const ang = rand(0, 6.2832), sp = rand(0, BUZZ.particleDrift), S = BUZZ.trailSpread;
+        pts.push({ x: x + rand(-S, S), y: y + rand(-S, S), vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, born: performance.now(), life: rand(...BUZZ.trailLifeMs),
+          size: pick(BUZZ.particleSizes), color: pick(BUZZ.colors), plus: Math.random() < 0.28 });
+      }
+      if (!raf) raf = requestAnimationFrame(frame);
+    }, { passive: true });
+  }
+
+  /* ====================================================================================================
+     CLICK BURST (every page): a pixel version of the music-note ripple on the hyperpop site.
+     Where you click: square-pixel rings ripple outward, tiny pixel dots fly off, and little pixel STARS (the same "+" and
+     diamond shapes as the sparkles) drift out and fade in hard steps.
+     TO TURN IT OFF: put // in front of the  setupClickBurst();  line at the very bottom of this file.
+     ==================================================================================================== */
+  const CLICK = {
+    colors: ["#5fe3ff", "#ff5cc0", "#ffffff", "#5fe3ff", "#ff5cc0"],   // burst colors (teal, pink, white)
+    cell: 3,                  // size of one pixel in the burst, px (bigger = chunkier)
+    rings: 1,                 // number of ripple rings (0 = no ripple at all)
+    ringMax: 24,              // how far the ring grows, px (small on purpose: the pixels and symbols are the main thing)
+    ringStrength: 0.5,        // how bright the ring is (0 = invisible, 1 = full)
+    dots: 15,                 // tiny pixel dots flying outward
+    stars: 6,                 // pixel stars flying outward
+    glyphs: 7,                // little symbols from the banner (✧ ✦ ♡ ...) mixed in with the pixels. 0 = none
+    glyphSize: 17,            // size of those symbols, px
+    spread: 75,              // how far the dots, stars and symbols travel, px
+    lifeMs: 570,              // total length of the burst, ms
+  };
+  function setupClickBurst() {
+    if (reduced) return;                                  // no burst for people who asked for less motion
+    const cv = document.createElement("canvas"), c = cv.getContext("2d");
+    cv.setAttribute("aria-hidden", "true");
+    cv.style.cssText = "position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:91";   // above the page, never blocks clicks
+    document.body.appendChild(cv);
+    const fit = () => { cv.width = innerWidth; cv.height = innerHeight; };
+    fit(); window.addEventListener("resize", fit);
+    const P = CLICK.cell, rand = (a, b) => a + Math.random() * (b - a), pick = arr => arr[Math.floor(Math.random() * arr.length)];
+    // star pictures: each string is a grid of pixels (# = filled). Small plus, big plus, and a diamond sparkle.
+    const SPR = {
+      small: [".#.", "###", ".#."],
+      plus:  ["..#..", "..#..", "#####", "..#..", "..#.."],
+      gem:   ["..#..", ".###.", "#####", ".###.", "..#.."],
+    };
+    const sprite = (rows, x, y) => rows.forEach((row, j) => { for (let i = 0; i < row.length; i++) if (row[i] === "#") c.fillRect(x + (i - (row.length >> 1)) * P, y + (j - (rows.length >> 1)) * P, P, P); });
+    const snap = v => Math.round(v / P) * P;
+    // the symbols come straight from the scrolling banner (SITE.ascii in portfolio-data.js), minus the tiny dots and rings that would look like specks
+    const GLYPHS = [...new Set(String(SITE.ascii || "✦✧♡"))].filter(ch => /\S/.test(ch) && !".·°˚｡˖₊".includes(ch));
+    let bursts = [], raf = 0;
+    function spawn(x, y) {
+      const b = { x, y, t0: performance.now(), dots: [], stars: [], glyphs: [] };
+      if (GLYPHS.length) for (let i = 0; i < CLICK.glyphs; i++) b.glyphs.push({ a: (i / CLICK.glyphs) * 6.2832 + rand(0.3, 1.2), d: CLICK.spread * rand(0.6, 1.1), color: pick(CLICK.colors), ch: pick(GLYPHS) });
+      for (let i = 0; i < CLICK.dots; i++) b.dots.push({ a: rand(0, 6.2832), d: CLICK.spread * rand(0.4, 1), color: pick(CLICK.colors) });
+      for (let i = 0; i < CLICK.stars; i++) b.stars.push({ a: (i / CLICK.stars) * 6.2832 + rand(0, 1), d: CLICK.spread * rand(0.55, 1.1), color: pick(CLICK.colors), kind: pick(["plus", "gem", "gem"]) });
+      bursts.push(b); if (bursts.length > 6) bursts.shift();
+      if (!raf) raf = requestAnimationFrame(frame);
+    }
+    function frame(now) {
+      raf = 0; c.clearRect(0, 0, cv.width, cv.height);
+      bursts = bursts.filter(b => now - b.t0 < CLICK.lifeMs);
+      for (const b of bursts) {
+        const t = (now - b.t0) / CLICK.lifeMs, e = 1 - Math.pow(1 - t, 3), step = Math.max(0.25, Math.ceil((1 - t) * 4) / 4);   // fade in 4 hard steps
+        // pixel rings: squares placed around a circle and snapped to the pixel grid
+        for (let r = 0; r < CLICK.rings; r++) {
+          const tr = Math.min(1, Math.max(0, t * 1.7 - r * 0.15)); if (tr <= 0 || tr >= 1) continue;   // the ring is quick: done early
+          const rad = 6 + (1 - Math.pow(1 - tr, 3)) * CLICK.ringMax * (1 - r * 0.25), seen = new Set(), n = Math.max(12, Math.round(rad * 6.2832 / P));
+          c.globalAlpha = Math.max(0.25, Math.ceil((1 - tr) * 4) / 4) * CLICK.ringStrength; c.fillStyle = r ? "#5fe3ff" : "#ff5cc0";
+          for (let k = 0; k < n; k++) {
+            const a = (k / n) * 6.2832, px = snap(b.x + Math.cos(a) * rad), py = snap(b.y + Math.sin(a) * rad), key = px + "," + py;
+            if (!seen.has(key)) { seen.add(key); c.fillRect(px, py, P, P); }
+          }
+        }
+        c.globalAlpha = step;
+        for (const d of b.dots) { c.fillStyle = d.color; c.fillRect(snap(b.x + Math.cos(d.a) * d.d * e), snap(b.y + Math.sin(d.a) * d.d * e), P, P); }
+        for (const s of b.stars) {
+          c.fillStyle = s.color;
+          sprite(t > 0.7 ? SPR.small : SPR[s.kind], snap(b.x + Math.cos(s.a) * s.d * e), snap(b.y + Math.sin(s.a) * s.d * e - 10 * e));   // shrinks to a tiny plus at the end
+        }
+        if (b.glyphs.length) {
+          c.font = `${CLICK.glyphSize}px ${getComputedStyle(document.body).fontFamily}, sans-serif`; c.textAlign = "center"; c.textBaseline = "middle";
+          for (const g of b.glyphs) { c.fillStyle = g.color; c.fillText(g.ch, snap(b.x + Math.cos(g.a) * g.d * e), snap(b.y + Math.sin(g.a) * g.d * e - 12 * e)); }
+        }
+      }
+      c.globalAlpha = 1;
+      if (bursts.length) raf = requestAnimationFrame(frame); else c.clearRect(0, 0, cv.width, cv.height);
+    }
+    // a "click" = press and release in nearly the same place (so dragging and scrolling don't trigger it)
+    let down = null;
+    window.addEventListener("pointerdown", e => { if (e.button === 0) down = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId }; }, true);
+    window.addEventListener("pointerup", e => {
+      if (down && e.pointerId === down.id && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 8 && performance.now() - down.t < 700) spawn(e.clientX, e.clientY);
+      down = null;
+    }, true);
+    window.addEventListener("pointercancel", () => { down = null; }, true);
   }
 
   /* ------------------------------ ROUTER ------------------------------ */
@@ -373,10 +660,13 @@
     else if (page === "projects") projectsPage();
     else if (page === "exercises" && id) detailPage(id, "exercises");
     else if (page === "exercises") exercisesPage();
+        else if (page === "about" && id) vibePage(id);
     else if (page === "about") aboutPage();
     else homePage();
     window.scrollTo(0, 0);
   }
   window.addEventListener("hashchange", render);
+  setupCursorTrail();   // <<< SITE-WIDE PIXEL CURSOR TRAIL. To turn it off, put // at the start of this line. >>>
+  setupClickBurst();    // <<< SITE-WIDE PIXEL CLICK BURST (rings + pixel stars). To turn it off, put // at the start of this line. >>>
   render();
 })();
