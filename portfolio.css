@@ -265,6 +265,7 @@ body::before { content: ""; position: fixed; left: 0; top: 0; width: 100%; heigh
 
 /* ===================== EXERCISES + ABOUT ===================== */
 .simple { display: flex; flex-direction: column; gap: clamp(1rem, 3vh, 2rem); }
+.simple > .heading + .ascii { margin-top: -1.4rem; }   /* pulls the banner up under the title: make the number bigger for an even smaller gap */
 .exercises { min-height: calc(100vh - 2 * var(--pad-y) - 3.5rem); display: flex; flex-direction: column; gap: .5rem; }
 .ex-grid { list-style: none; margin: auto 0; padding: 1rem 0 0; width: 100%; max-width: 1500px; align-self: center; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1rem, 2vw, 1.75rem); }
 .ex-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: clamp(170px, 19.5vh, 250px); border: 1.5px solid rgba(95,227,255,.75); border-radius: 22px;

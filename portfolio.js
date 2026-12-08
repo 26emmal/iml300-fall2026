@@ -390,7 +390,7 @@
       $("d-title").textContent = p.title;
       // Projects always get a Concept button: fill in its link in portfolio-data.js (a  concept: "..."  field, or a links entry labelled "Concept"). No link yet = dashed, unclickable.
       const extra = (p.links || []).slice();
-      if (!ex && !extra.some(l => /concept/i.test(l.label))) extra.unshift({ label: "Concept", url: p.concept || "" });
+      if (!ex && p.concept !== false && !extra.some(l => /concept/i.test(l.label))) extra.unshift({ label: "Concept", url: p.concept || "" });
       $("d-links").innerHTML = pill(ex ? "view exercise" : "view project", p.url, "pill--big pill--diag pill--newtab") + extra.map(l => pill(l.label, l.url, "pill--quiet pill--big pill--newtab")).join("");      $("detail").dataset.kind = kind; $("detail").dataset.n = i + 1;   // lets the CSS size Project 3's label + title separately
       $("d-desc").className = "desc"; $("d-desc").innerHTML = paragraphs(p.desc);
       $("d-screen").innerHTML = `<span class="ph">${esc(p.title)}</span>${img(p.thumb, p.title)}
@@ -477,12 +477,13 @@
   function aboutPage() {
     const links = (ABOUT.links || []).slice(), pk = links.shift() || {};
     const info = ABOUT.pechaInfo || "Short paragraph about the Pecha Kucha presentation (FILL IN: what it covered, when, and for which class).";
+    const vibeInfo = ABOUT.vibeInfo || "Short paragraph about the vibe coding websites (FILL IN: vibeInfo in portfolio-data.js).";
     const vibes = typeof VIBES !== "undefined" ? VIBES : [];   // the 9 vibe coding websites (see portfolio-data.js)
     app.innerHTML = `
       <section class="simple page">
         <h1 class="heading">About</h1>${ascii()}
         <p class="about-text">${esc(ABOUT.text)}</p>
-        ${vibes.length ? `<h2 class="sub-heading">Vibe Coding Exercises</h2> <div class="strip vibes" id="vstrip" aria-label="Vibe coding websites. Hover to pause."><div class="strip__track" id="vtrack"></div></div>` : ""}
+        ${vibes.length ? `<h2 class="sub-heading">Vibe Coding Exercises</h2><p class="about-text">${esc(vibeInfo)}</p><div class="strip vibes" id="vstrip" aria-label="Vibe coding websites. Hover to pause."><div class="strip__track" id="vtrack"></div></div>` : ""}
         <h2 class="sub-heading">${pk.url ? `<a href="${esc(pk.url)}" target="_blank" rel="noopener">Pecha Kucha&#8599;</a>` : `<span class="is-soon" title="Link coming soon">Pecha Kucha&#8599;</span>`}</h2>
         <p class="about-text pecha-text">${esc(info)}</p>
         <div class="pecha-embed">${ABOUT.pechaEmbed ? `<iframe src="${esc(ABOUT.pechaEmbed)}" title="Pecha Kucha slideshow (live preview)" allow="fullscreen" allowfullscreen loading="lazy"></iframe>` : '<span class="ph">Canva slideshow goes here (FILL IN: pechaEmbed in portfolio-data.js)</span>'}</div>
