@@ -1,58 +1,47 @@
-<!DOCTYPE html>
-<html>
-  <head>
-    <meta charset="UTF-8" />
-    <title>Emma's Homepage</title>
-    <!--Update with your name-->
- <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Condensed:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css" />
-  </head>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Emma Li | Portfolio</title>
+  <!-- ====================== FONTS (all free from fontshare.com) ======================
+       HOW TO TRY A FONT: (1) here: uncomment that font's <link> line (and comment the one you're replacing),
+                          (2) in portfolio.css, at the very top (":root"): uncomment that font's settings and comment out the others.
+       If a font doesn't load, open its page on fontshare.com, click "Add to Kit" / "Use on web" and paste the <link> it gives you in place of mine. -->
+  <link rel="preconnect" href="https://api.fontshare.com">
+  <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
 
+  <!-- NAME FONT (the big pink "EMMA LI") -->
+  <!-- ACTIVE: Array (Regular, Semibold, Bold are all loaded, so switching weight in the CSS needs no change here) -->
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=array@400,600,700&display=swap">
+  <!-- Panchang:      <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=panchang@400,700&display=swap"> -->
+  <!-- Clash Display: <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=clash-display@400,600,700&display=swap"> -->
+
+  <!-- SECONDARY FONT (paragraphs, buttons, small text). Currently the system font. To try one, uncomment its link AND its line in portfolio.css -->
+  <!-- Satoshi (clean modern sans):     <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap"> -->
+  <!-- General Sans (friendly sans):    <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap"> -->
+  <!-- Zodiak (elegant serif):          <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=zodiak@400,700&display=swap"> -->
+  <!-- Gambetta (soft editorial serif): <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=gambetta@400,500,600&display=swap"> -->
+  <!-- Erode (sharp, bookish serif):    <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=erode@400,500,600&display=swap"> -->
+  <!-- Space Mono (digital/terminal; this one is from Google Fonts): <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap"> -->
+  <link rel="stylesheet" href="portfolio.css">
+</head>
 <body>
-    <div>
-      <h1>Emma Li</h1>
-      <!--Update with your name-->
-      <p>
-        This is my website for <i>IML300 class</i>. Hi, I'm Emma! Aesthetically, my main inspirations are hyperpop music, y2k styles such as frutiger metro, maximalist websites from the early 2000s, and fandom culture. 
-      </p>
-  
-    </div>
+  <a class="skip-link" href="#app">Skip to content</a>
 
-    <div>
-      <h1>Projects</h1>
-      <h2>Project 1: Interactive Audio & Visual with p5.js</h2>
-      <a href="https://editor.p5js.org/emmali-maroon/full/QkumR2Zt-">Final: Music Player</a>
-      <p> This project is a music player with three mixes of songs that I'm currently enjoying. I tried to keep my project aesthetics consistent by incorporating emoticons, sound effects, and neon colors. I also added dynamism with the moving soundwave graphic. </p>
-      <h2>Project 2: HyperNarrative</h2>
-      <a href="https://docs.google.com/document/d/1-7BZbzLXcxOBpqji7-6N6hOPLGiitw6lnBD8m-YOu_0/edit?tab=t.xrs7llpj9ulx">Concept</a><br />
-      <a href="https://26emmal.github.io/iml300-fall2026/friendship-simulator/index.html">Final: Friendship Simulator</a>
-      <p>
-My project is a critique on dark UX patterns made to trick and deceive users, using the framework of a stereotypical "cute" anime Otome game. It utilizes the contrasting pink game UI from the otome game with sleek, corporate, uncolored popups typically found on corporate websites, creating a false sense of security through the wholesome aesthetics of the game and catching users off guard. The site utilizes dark UX patterns including confirm shaming, nagging, preselection, trick question, and hidden ads. The primary character's name is "Sora," referencing both traditional Japanese names to allude to the otome game theme and the AI agent Sora, highlighting both the innocent Otome theming and corporate businesses. The project also utilizes irony through the character's dialogue as she expresses how much trust is involved in her and the user's friendship, which contrasts the site's dark UX patterns deliberately breaking the user's trust.
-      </p>
-      <h2>Project 3: Networked Care</h2>
-      <a href="https://26emmal.github.io/iml300-fall2026/hyperpop/index.html">Final: Lorem Ipsum</a>
-    </div>
+  <!-- Hidden SVG filter used by the pink name's "buzz" hover (see portfolio.js, function setupBuzz): the noise slides smoothly past the letters -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <filter id="buzz" x="-10%" y="-40%" width="120%" height="180%">
+      <feTurbulence id="buzz-turb" type="fractalNoise" baseFrequency="0.012 0.05" numOctaves="1" seed="3" result="noise"/>
+      <feOffset id="buzz-off" in="noise" dx="0" dy="0" result="moving"/>
+      <feDisplacementMap id="buzz-disp" in="SourceGraphic" in2="moving" scale="0" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </svg>
 
-    <div>
-      <h1>p5.js Exercises</h1>
-      <ul>
-        <li><a href="https://editor.p5js.org/emmali-maroon/full/vf0ZjXltB">1: Face</a></li>
-        <li><a href="https://editor.p5js.org/emmali-maroon/full/6o1qvIqEo">2: Brush Tool</a></li>
-        <li><a href="https://editor.p5js.org/emmali-maroon/full/IKA5WsC-u">3: For Loops</a></li>
-        <li><a href="https://editor.p5js.org/emmali-maroon/full/YaBuj3hgQ">4: Music Video</a></li>
-      </ul>
-    </div>
-  
-  <div>
-      <h1>Presentation</h1>
-      <a href="https://canva.link/j54ei1ee7jo9ay2">Pecha Kucha: Maya Man</a>
-    </div>
+  <main id="app" tabindex="-1"></main>
+  <a class="homebtn" id="homebtn" href="#/" hidden>&larr; home</a>
 
-    <!--add a h1 element called 'Thoughts' Below-->
-    <h1>Thoughts</h1>
-
-    <footer>Fall, 2025.</footer>
-  </body>
+  <script src="portfolio-data.js"></script>
+  <script src="portfolio.js"></script>
+</body>
 </html>

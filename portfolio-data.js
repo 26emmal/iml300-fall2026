@@ -1,0 +1,70 @@
+// ======================================================================================
+//  EDIT HERE: everything on the portfolio site comes from this file.
+//  Anything marked  <<< FILL IN >>>  is a placeholder for you to replace.
+//  Image files go in  assets/portfolio/  (make that folder next to index.html).
+//  If an image file is missing, a plain white placeholder shows instead (nothing breaks).
+// ======================================================================================
+
+const SITE = {
+  kicker: "PORTFOLIO",          // small cyan word above the name
+  name: "EMMA LI",              // big pink name
+  // The scrolling line of sparkles/stars. Any keyboard symbols work; it repeats automatically.
+  ascii: "°.⋆ ა ɞ ⋆.˚ ✧ ˖ ✦ ·˚ ⋆｡° ✩ ₊˚ ⊹ ♡ ",
+};
+
+// THE THREE FOLDERS ON THE HOME SCREEN.
+//   papers = the 3 images that fan out of the folder on hover (they are placeholders until you add files)
+//            <<< FILL IN >>> paths to images, e.g. "assets/portfolio/folder-projects-1.jpg"
+const FOLDERS = [
+  { id: "projects",  label: "projects",  href: "#/projects",
+    papers: ["assets/portfolio/folder-projects-1.jpg", "assets/portfolio/folder-projects-2.jpg", "assets/portfolio/folder-projects-3.jpg"] },
+  { id: "exercises", label: "exercises", href: "#/exercises",
+    papers: ["assets/portfolio/folder-exercises-1.jpg", "assets/portfolio/folder-exercises-2.jpg", "assets/portfolio/folder-exercises-3.jpg"] },
+  { id: "about",     label: "about",     href: "#/about",
+    papers: ["assets/portfolio/folder-about-1.jpg", "assets/portfolio/folder-about-2.jpg", "assets/portfolio/folder-about-3.jpg"] },
+];
+
+// YOUR PROJECT WEBSITES (shown as scrolling thumbnails, then on the iPod page).
+//   id    = short name used in the address bar (no spaces)
+//   title = name shown on the page
+//   thumb = <<< FILL IN >>> screenshot image of the project (put it in assets/portfolio/). Wide images (4:3) look best.
+//   url   = <<< CHECK >>> where "view project" goes. A folder name ending in "/" opens that folder's index.html.
+//           Leave "" and the button shows as a dashed, unclickable pill (hover for "Link coming soon") instead of linking nowhere.
+//   desc  = the paragraph. Use \n\n for a new paragraph.
+//   links = OPTIONAL extra buttons, e.g. [{ label: "concept", url: "..." }]
+const PROJECTS = [
+  { id: "music-player", title: "Music Player",
+    thumb: "assets/portfolio/thumb-music-player.jpg",
+    url: "",   // <<< FILL IN >>> e.g. "music-player/"
+    desc: "This project is a music player with three mixes of songs that I'm currently enjoying. I tried to keep my project aesthetics consistent by incorporating emoticons, sound effects, and neon colors. I also added dynamism with the moving soundwave graphic.",
+    links: [] },
+  { id: "friendship-simulator", title: "Friendship Simulator",
+    thumb: "assets/portfolio/thumb-friendship-simulator.jpg",
+    url: "Friendship-Simulator/",   // <<< CHECK >>> capital letters must match the folder name exactly on GitHub
+    desc: "My project is a critique on dark UX patterns made to trick and deceive users, using the framework of a stereotypical \"cute\" anime Otome game. It utilizes the contrasting pink game UI from the otome game with sleek, corporate, uncolored popups typically found on corporate websites, creating a false sense of security through the wholesome aesthetics of the game and catching users off guard.",
+    links: [ { label: "Concept", url: "" } ] },   // <<< FILL IN >>> url of your concept page (empty = dashed pill)
+  { id: "hyperpop", title: "Hyperpop",
+    thumb: "assets/portfolio/thumb-hyperpop.jpg",
+    url: "hyperpop/",
+    desc: "An interactive guide to hyperpop: a winding timeline of the genre's history, a world map of artists, a spotlight on the most influential names, and a playlist builder where you can drag songs into a mix of your own.",
+    links: [] },
+];
+
+// P5.JS EXERCISES (the "exercises" folder), shown as a grid of cards.
+//   title = name on the card          desc  = <<< FILL IN >>> one short sentence
+//   thumb = <<< FILL IN >>> screenshot (put it in assets/portfolio/; the gray box on the card until the file exists)
+//   url   = <<< FILL IN >>> where "try now" goes (copy from your old index.html). "" shows a dashed, unclickable pill.
+// Add or remove entries freely.
+const EXERCISES = [
+  { title: "Face",        desc: "short description of this exercise (FILL IN)", thumb: "assets/portfolio/ex-face.jpg",        url: "" },
+  { title: "Brush Tool",  desc: "short description of this exercise (FILL IN)", thumb: "assets/portfolio/ex-brush-tool.jpg",  url: "" },
+  { title: "For Loops",   desc: "short description of this exercise (FILL IN)", thumb: "assets/portfolio/ex-for-loops.jpg",   url: "" },
+  { title: "Music Video", desc: "short description of this exercise (FILL IN)", thumb: "assets/portfolio/ex-music-video.jpg", url: "" },
+  { title: "Exercise 5",  desc: "short description of this exercise (FILL IN)", thumb: "assets/portfolio/ex-5.jpg",           url: "" },   // <<< FILL IN >>> title too
+];
+
+// ABOUT PAGE
+const ABOUT = {
+  text: "This website is a portfolio containing three projects and four p5.js exercises I made for my IML 300 class. I tried to keep my project aesthetics consistent by incorporating emoticons, sound effects, and neon colors. I also added dynamism with the moving soundwave graphic.",
+  links: [ { label: "view Pecha Kucha presentation", url: "" } ],   // <<< FILL IN >>> url
+};
