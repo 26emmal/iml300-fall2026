@@ -20,7 +20,7 @@ const FOLDERS = [
     papers: ["assets/folder-projects-1.jpg", "assets/folder-projects-2.jpg", "assets/folder-projects-3.jpg"] },
   { id: "exercises", label: "exercises", href: "#/exercises",
     papers: ["assets/folder-exercises-1.jpg", "assets/folder-exercises-2.jpg", "assets/folder-exercises-3.jpg"] },
-  { id: "about",     label: "about",     href: "#/about",
+  { id: "about",     label: "other",     href: "#/about",
     papers: ["assets/folder-about-1.jpg", "assets/folder-about-2.jpg", "assets/folder-about-3.jpg"] },
 ];
 
@@ -42,8 +42,8 @@ const PROJECTS = [
     thumb: "assets/thumb-friendship-simulator.jpg",
     url: "https://26emmal.github.io/iml300-fall2026/friendship-simulator/index.html",   // <<< CHECK >>> capital letters must match the folder name exactly on GitHub
     desc: "My project is a critique on dark UX patterns made to trick and deceive users, using the framework of a stereotypical \"cute\" anime Otome game. It utilizes the contrasting pink game UI from the otome game with sleek, corporate, uncolored popups typically found on corporate websites, creating a false sense of security through the wholesome aesthetics of the game and catching users off guard.",
-    links: [ { label: "Concept", url: "" } ] },   // <<< FILL IN >>> url of your concept page (empty = dashed pill)
-  { id: "hyperpop", title: "Hyperpop",
+    links: [ { label: "Concept", url: "https://docs.google.com/document/d/1-7BZbzLXcxOBpqji7-6N6hOPLGiitw6lnBD8m-YOu_0/edit?tab=t.xrs7llpj9ulx" } ] },   // <<< FILL IN >>> url of your concept page (empty = dashed pill)
+  { id: "hyperpop", title: "About Hyperpop",
     thumb: "assets/thumb-hyperpop.jpg",
     url: "https://26emmal.github.io/iml300-fall2026/hyperpop/index.html",
     desc: "An interactive guide to hyperpop: a winding timeline of the genre's history, a world map of artists, a spotlight on the most influential names, and a playlist builder where you can drag songs into a mix of your own.",

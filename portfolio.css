@@ -57,7 +57,7 @@ img { display: block; }
    Tweak: --glow-r (how far it reaches), --glow-op (how strong). Dot size: the "4px" / "6px" in the mask below. */
 :root { --glow-r: 32px; --glow-op: .95; }
 :is(.pill, .homebtn, .ex-card, .thumb__img, .folder) { position: relative; isolation: isolate; --glow-rad: 0px; }
-.page :is(p, h1, h2, h3, .thumb__cap, .ex-card__text) { position: relative; z-index: 2; }   /* text always above any neighbouring glow */
+.page :is(p:not(.ex-card__head):not(.ex-card__desc), h1, h2, h3, .thumb__cap) { position: relative; z-index: 2; }   /* text sits above neighbouring glows. NOT .ex-card__head / .ex-card__desc / .ex-card__text: making those "positioned" would shrink the clickable area of the exercise cards to just the title */
 .thumb__cap { text-shadow: 0 0 6px #000, 0 0 12px #000; }
 .pill, .homebtn { --glow-rad: 999px; }
 .ex-card { --glow-rad: 22px; }
@@ -97,7 +97,6 @@ img { display: block; }
 .ascii__track { display: flex; width: max-content; animation: asciiScroll 80s linear infinite; }
 .ascii__track > span { flex: none; }
 @keyframes asciiScroll { from { transform: translateX(-50%); } to { transform: translateX(0); } }
-
 /* ===================== SHARED: pink link "pill" buttons ===================== */
 .pill { display: inline-flex; align-items: center; gap: .55em; padding: .5em 1.2em; border: 2px solid var(--pink); border-radius: 999px; color: var(--pink);
   text-decoration: none; font: 500 clamp(1rem, 1.5vw, 1.25rem)/1.2 var(--font); cursor: pointer; background: transparent;
@@ -211,11 +210,10 @@ body::before { content: ""; position: fixed; left: 0; top: 0; width: 100%; heigh
 .ipod__screen.is-flash::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(95,227,255,.35) 0 2px, transparent 2px 5px); animation: flash .4s ease-out forwards; pointer-events: none; }
 @keyframes flash { from { opacity: 1; } to { opacity: 0; } }
 
-/* "Try live preview" label + expand icon on the screen */
-.ipod__hint { position: absolute; right: 56px; top: 12px; z-index: 2; height: 36px; display: flex; align-items: center; padding: 0 .9em; border: 1.5px solid var(--cyan); border-radius: 999px; background: rgba(0,0,0,.78); color: var(--cyan); font: 500 clamp(.8rem, 1.1vw, 1rem)/1.2 var(--font); letter-spacing: .02em; transition: background .2s, color .2s, border-color .2s; }
-.ipod__expand { position: absolute; right: 12px; top: 12px; z-index: 2; width: 36px; height: 36px; display: grid; place-items: center; border: 1.5px solid var(--cyan); border-radius: 8px; background: rgba(0,0,0,.78); color: var(--cyan); transition: background .2s, color .2s, border-color .2s; }
-.ipod__expand svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: square; }
-.ipod__screen:hover .ipod__hint, .ipod__screen:focus-visible .ipod__hint, .ipod__screen:hover .ipod__expand, .ipod__screen:focus-visible .ipod__expand { background: var(--pink); border-color: var(--pink); color: #000; }
+/* "Try live preview" pill: label + expand icon in ONE rounded button */
+.ipod__hint { position: absolute; right: 12px; top: 12px; z-index: 2; height: 36px; display: flex; align-items: center; gap: .6em; padding: 0 .9em 0 1.1em; border: 1.5px solid var(--cyan); border-radius: 999px; background: rgba(0,0,0,.78); color: var(--cyan); font: 500 clamp(.8rem, 1.1vw, 1rem)/1.2 var(--font); letter-spacing: .02em; transition: background .2s, color .2s, border-color .2s; }
+.ipod__hint svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: square; }
+.ipod__screen:hover .ipod__hint, .ipod__screen:focus-visible .ipod__hint { background: var(--pink); border-color: var(--pink); color: #000; }
 
 /* live preview overlay (the screen grows into this) */
 .preview { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.82); backdrop-filter: blur(6px); }

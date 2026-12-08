@@ -15,7 +15,7 @@
   const pill = (label, url, extra = "") => {
     const arrow = /quiet|noarrow/.test(extra) ? "" : ` <span class="pill__arrows" aria-hidden="true">${/diag/.test(extra) ? "&#8599;" : "&gt;"}</span>`;
     return url
-      ? `<a class="pill ${extra}" href="${esc(url)}">${esc(label)}${arrow}</a>`
+      ? `<a class="pill ${extra}" href="${esc(url)}"${/newtab/.test(extra) ? ' target="_blank" rel="noopener"' : ""}>${esc(label)}${arrow}</a>`
       : `<span class="pill ${extra}" aria-disabled="true" title="Link coming soon">${esc(label)}${arrow}</span>`;
   };
 
@@ -391,12 +391,10 @@
       // Projects always get a Concept button: fill in its link in portfolio-data.js (a  concept: "..."  field, or a links entry labelled "Concept"). No link yet = dashed, unclickable.
       const extra = (p.links || []).slice();
       if (!ex && !extra.some(l => /concept/i.test(l.label))) extra.unshift({ label: "Concept", url: p.concept || "" });
-      $("d-links").innerHTML = pill(ex ? "view exercise" : "view project", p.url, "pill--big pill--diag") + extra.map(l => pill(l.label, l.url, "pill--quiet pill--big")).join("");
-      $("detail").dataset.kind = kind; $("detail").dataset.n = i + 1;   // lets the CSS size Project 3's label + title separately
+      $("d-links").innerHTML = pill(ex ? "view exercise" : "view project", p.url, "pill--big pill--diag pill--newtab") + extra.map(l => pill(l.label, l.url, "pill--quiet pill--big pill--newtab")).join("");      $("detail").dataset.kind = kind; $("detail").dataset.n = i + 1;   // lets the CSS size Project 3's label + title separately
       $("d-desc").className = "desc"; $("d-desc").innerHTML = paragraphs(p.desc);
       $("d-screen").innerHTML = `<span class="ph">${esc(p.title)}</span>${img(p.thumb, p.title)}
-        <span class="ipod__hint" aria-hidden="true">Try live preview</span>
-        <span class="ipod__expand" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 3h7v7M10 21H3v-7M21 3l-7.5 7.5M3 21l7.5-7.5"/></svg></span>`;
+                <span class="ipod__hint" aria-hidden="true">Try live preview <svg viewBox="0 0 24 24"><path d="M14 3h7v7M10 21H3v-7M21 3l-7.5 7.5M3 21l7.5-7.5"/></svg></span>`;
       document.title = `${p.title} | Emma Li`;
       history.replaceState(null, "", "#/" + kind + "/" + (ex ? i + 1 : p.id));   // keeps the address in sync without piling up history
       if (animate) { const s = $("d-screen"); s.classList.remove("is-flash"); void s.offsetWidth; s.classList.add("is-flash"); }
@@ -449,7 +447,7 @@
       menu: () => { location.hash = "#/" + kind; },
       prev: () => show(i - 1, true),
       next: () => show(i + 1, true),
-      play: () => { const u = LIST[i].url; if (u) location.href = u; else $("d-links").firstElementChild.animate([{ transform: "translateX(-5px)" }, { transform: "translateX(5px)" }, { transform: "none" }], 250); },
+      play: () => { const u = LIST[i].url; if (u) window.open(u, "_blank", "noopener"); else $("d-links").firstElementChild.animate([{ transform: "translateX(-5px)" }, { transform: "translateX(5px)" }, { transform: "none" }], 250); },
     };
     app.querySelector(".wheel").addEventListener("click", e => { const b = e.target.closest("[data-act]"); if (b) act[b.dataset.act](); });
     const onKey = e => { if (pv || busy) { if (e.key === "Escape") closePreview(); return; }   // while the preview is open, only Esc (close) does anything
@@ -665,7 +663,12 @@
     else homePage();
     window.scrollTo(0, 0);
   }
-  window.addEventListener("hashchange", render);
+  window.addEventListener("hashchange", () => { visited++; render(); });
+  // The bottom-left button is a BACK button: it goes to the page you were just on (browser back). If you opened a page directly
+  // (nothing to go back to inside this site) it goes home instead. To change the label, edit the text on the next line.
+  let visited = 0;
+  homeBtn.innerHTML = "&larr; back";
+  homeBtn.addEventListener("click", e => { e.preventDefault(); if (visited > 0) history.back(); else location.hash = "#/"; });
   setupCursorTrail();   // <<< SITE-WIDE PIXEL CURSOR TRAIL. To turn it off, put // at the start of this line. >>>
   setupClickBurst();    // <<< SITE-WIDE PIXEL CLICK BURST (rings + pixel stars). To turn it off, put // at the start of this line. >>>
   render();

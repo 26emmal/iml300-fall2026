@@ -276,7 +276,8 @@ const ARTIST_SPOTLIGHTS = [
 //              alt = short description for screen readers, e.g. "Cover of <album title>"
 //            Add or remove entries freely; the row repeats seamlessly however many you list.
 const ABOUT_PAGE = {
-  text: "Hyperpop is a loud, playful and always-changing corner of pop music, and this website is a place to explore it. " +
+  text: "This website was created by Emma Li for the IML 300 Fall 2026 course." +
+  "Hyperpop is a loud, playful and always-changing corner of pop music, and this website is a place to explore it. " +
     "Start on the home page, where an interactive timeline walks through different periods of hyperpop history, with highlighted artists and songs for each one. " +
     "Open the map to see where artists are based around the world: choose a pin to meet an artist from a particular city, or choose a country to browse everyone placed there. " +
     "The Top Artists page spotlights one artist at a time, showing their era, where they come from, standout releases you can play, and what they mean to the genre. " +
