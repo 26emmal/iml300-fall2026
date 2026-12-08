@@ -392,7 +392,7 @@
       const extra = (p.links || []).slice();
       if (!ex && p.concept !== false && !extra.some(l => /concept/i.test(l.label))) extra.unshift({ label: "Concept", url: p.concept || "" });
       $("d-links").innerHTML = pill(ex ? "view exercise" : "view project", p.url, "pill--big pill--diag pill--newtab") + extra.map(l => pill(l.label, l.url, "pill--quiet pill--big pill--newtab")).join("");      $("detail").dataset.kind = kind; $("detail").dataset.n = i + 1;   // lets the CSS size Project 3's label + title separately
-      $("d-desc").className = "desc"; $("d-desc").innerHTML = paragraphs(p.desc);
+      $("d-desc").className = "desc"; $("d-desc").innerHTML = paragraphs(p.spotlight || p.desc);
       $("d-screen").innerHTML = `<span class="ph">${esc(p.title)}</span>${img(p.thumb, p.title)}
                 <span class="ipod__hint" aria-hidden="true">Try live preview <svg viewBox="0 0 24 24"><path d="M14 3h7v7M10 21H3v-7M21 3l-7.5 7.5M3 21l7.5-7.5"/></svg></span>`;
       document.title = `${p.title} | Emma Li`;
@@ -482,6 +482,7 @@
     app.innerHTML = `
       <section class="simple page">
         <h1 class="heading">About</h1>${ascii()}
+        ${ABOUT.intro ? `<p class="about-intro">${esc(ABOUT.intro)}</p>` : ""}
         <p class="about-text">${esc(ABOUT.text)}</p>
         ${vibes.length ? `<h2 class="sub-heading">Vibe Coding Exercises</h2><p class="about-text">${esc(vibeInfo)}</p><div class="strip vibes" id="vstrip" aria-label="Vibe coding websites. Hover to pause."><div class="strip__track" id="vtrack"></div></div>` : ""}
         <h2 class="sub-heading">${pk.url ? `<a href="${esc(pk.url)}" target="_blank" rel="noopener">Pecha Kucha&#8599;</a>` : `<span class="is-soon" title="Link coming soon">Pecha Kucha&#8599;</span>`}</h2>
@@ -514,9 +515,31 @@
         <h1 class="heading">${esc(p.title || "Website Name (PLACEHOLDER)")}</h1>${ascii()}
         <p class="about-text">${esc(p.desc || "Short paragraph about this website (FILL IN)")}</p>
        <!-- <div class="pill-row">${pill("open site", p.url, "pill--diag")}${pill("back to about", "#/about", "pill--quiet")}</div> -->
-        <div class="pecha-embed">${p.url ? `<iframe src="${esc(p.url)}" title="${esc(p.title)} (live preview)" allow="fullscreen" allowfullscreen loading="lazy"></iframe>` : '<span class="ph">Website embed goes here (FILL IN: url for this site in portfolio-data.js)</span>'}</div>
-      </section>`;
+        <div class="vibe-slot"><div class="vibe-embed">${p.url ? `<iframe src="${esc(p.url)}" title="${esc(p.title)} (live preview)" allow="fullscreen" allowfullscreen loading="lazy"></iframe>` : '<span class="ph">Website embed goes here (FILL IN: url for this site in portfolio-data.js)</span>'}
+          <button type="button" class="vibe-expand" aria-label="Expand preview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h7v7M10 21H3v-7M21 3l-7.5 7.5M3 21l7.5-7.5"/></svg><span class="vibe-expand__x">&#10005; close</span></button></div></div>
+          </section>`;
     document.title = `${p.title} | Emma Li`;
+        // ---- expand button: the preview grows into a big window over the page (and shrinks back). Esc or a click outside also closes it ----
+    const emb = app.querySelector(".vibe-embed"), btn = app.querySelector(".vibe-expand");
+    let backdrop = null;
+    const toggle = open => {
+      const from = emb.getBoundingClientRect();
+      if (open) { backdrop = document.createElement("div"); backdrop.className = "vibe-backdrop"; backdrop.addEventListener("click", () => toggle(false)); app.querySelector(".page").appendChild(backdrop); }
+      else if (backdrop) { backdrop.remove(); backdrop = null; }
+      emb.classList.toggle("is-open", open);
+      btn.setAttribute("aria-label", open ? "Close preview" : "Expand preview");
+      const to = emb.getBoundingClientRect();
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && to.width && to.height) {
+        emb.animate([
+          { transformOrigin: "top left", transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width}, ${from.height / to.height})` },
+          { transformOrigin: "top left", transform: "none" }
+        ], { duration: 280, easing: "cubic-bezier(.2,.8,.2,1)" });   // animation length in ms
+      }
+    };
+    btn.addEventListener("click", () => toggle(!emb.classList.contains("is-open")));
+    const onEsc = e => { if (e.key === "Escape" && emb.classList.contains("is-open")) toggle(false); };
+    document.addEventListener("keydown", onEsc);
+    cleanup = () => { document.removeEventListener("keydown", onEsc); if (backdrop) { backdrop.remove(); backdrop = null; } };
   }
 
   /* ====================================================================================================
@@ -654,6 +677,7 @@
     cleanup(); cleanup = () => {};
     const [page = "", id] = location.hash.replace(/^#\/?/, "").split("/");
     homeBtn.hidden = page === "";
+    homeBtn.innerHTML = id ? "&larr; back" : "&larr; home";   // spotlight pages say "back", list pages say "home"
     document.title = { projects: "Projects", exercises: "Exercises", about: "About" }[page] ? `${{ projects: "Projects", exercises: "Exercises", about: "About" }[page]} | Emma Li` : "Emma Li | Portfolio";
     if (page === "projects" && id) detailPage(id);
     else if (page === "projects") projectsPage();
@@ -668,8 +692,15 @@
   // The bottom-left button is a BACK button: it goes to the page you were just on (browser back). If you opened a page directly
   // (nothing to go back to inside this site) it goes home instead. To change the label, edit the text on the next line.
   let visited = 0;
-  homeBtn.innerHTML = "&larr; back";
-  homeBtn.addEventListener("click", e => { e.preventDefault(); if (visited > 0) history.back(); else location.hash = "#/"; });
+    // Rule: on a SPOTLIGHT page (URL has an id, like #/projects/music-player) back = the page you were just on.
+  //       on any other page (projects / exercises / about lists) back = always HOME.
+  homeBtn.addEventListener("click", e => {
+    e.preventDefault();
+    const [, id] = location.hash.replace(/^#\/?/, "").split("/");
+    if (id && visited > 0) history.back();                 // spotlight page, and you came from somewhere inside the site
+    else if (id) location.hash = "#/" + location.hash.replace(/^#\/?/, "").split("/")[0];   // spotlight opened directly: go to its list page
+    else location.hash = "#/";                             // list page: always home
+  });
   setupCursorTrail();   // <<< SITE-WIDE PIXEL CURSOR TRAIL. To turn it off, put // at the start of this line. >>>
   setupClickBurst();    // <<< SITE-WIDE PIXEL CLICK BURST (rings + pixel stars). To turn it off, put // at the start of this line. >>>
   render();

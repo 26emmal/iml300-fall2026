@@ -48,7 +48,7 @@ img { display: block; }
 .skip-link { position: absolute; left: -999px; top: 0; background: var(--cyan); color: #000; padding: .5rem 1rem; z-index: 99; }
 .skip-link:focus { left: 0; }
 #app { min-height: 100vh; padding: var(--pad-y) var(--pad-x) 4.5rem; outline: none; }   /* bottom space keeps content clear of the home button */
-.page { animation: pageIn .45s ease both; }
+.page { animation: pageIn .45s ease backwards; }
 @keyframes pageIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
 /* ===================== PIXEL GLOW (shared) =====================
@@ -61,6 +61,7 @@ img { display: block; }
 .thumb__cap { text-shadow: 0 0 6px #000, 0 0 12px #000; }
 .pill, .homebtn { --glow-rad: 999px; }
 .ex-card { --glow-rad: 22px; }
+.ex-card { --glow-r: calc(clamp(1rem, 2vw, 1.75rem) - 4px); }   /* the glow stays inside the gap between cards. Same number as the grid gap, minus 4px */
 .folder { --glow-rad: calc(var(--fw) * .09); }
 .homebtn { position: fixed; }
 :is(.pill, .homebtn, .ex-card, .thumb__img, .folder)::before {
@@ -284,6 +285,15 @@ body::before { content: ""; position: fixed; left: 0; top: 0; width: 100%; heigh
 .ex-card__thumb { position: relative; background: #d9d9d9; border-radius: 0 20px 20px 0; overflow: hidden; }
 .ex-card__thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .about-text { margin: 0; max-width: 70rem; font-size: clamp(1.05rem, 1.6vw, 1.3rem); line-height: 1.55; }
+.about-intro { margin: 0 0 calc(-1 * clamp(.8rem, 2.5vh, 1.6rem)); max-width: 70rem; color: var(--pink); font-size: clamp(1.5rem, 2.4vw, 2.2rem); line-height: 1.05; letter-spacing: .01em; filter: none;   /* filter: none keeps it smooth, no pixel mosaic */
+
+  /* OPTION B (recommended): Array, the signature font from the home page */
+  font-family: var(--font-name); font-weight: 700;
+
+  /* OPTION A: the plain, cleaner one */
+  /* font-family: var(--font); font-weight: 800; */
+}
+
 /* Pecha Kucha section on the About page */
 .sub-heading { color: var(--cyan); margin: clamp(.5rem, 2vh, 1.5rem) 0 0; font-weight: 800; font-size: clamp(1.8rem, 3vw, 2.8rem); letter-spacing: .04em; line-height: 1.1; filter: url(#pixelate-fine); align-self: flex-start; }   /* a slightly smaller "ABOUT" */
 .sub-heading a { color: var(--cyan); text-decoration: underline; text-decoration-thickness: .06em; text-underline-offset: .14em; transition: color .2s; }
@@ -327,3 +337,22 @@ body::before { content: ""; position: fixed; left: 0; top: 0; width: 100%; heigh
 
 .pecha-embed { width: 100% !important; max-width: 1600px !important; height: auto !important; aspect-ratio: 16 / 9 !important; }
 .pecha-embed iframe { width: 100% !important; height: 100% !important; }
+
+
+/* ===================== VIBE CODING SITE PAGE: smaller preview + expand button ===================== */
+/* .vibe-slot = the space the preview takes on the page. Smaller preview: change the 64rem (or the 100%). More space above it: change the margin-top. */
+.vibe-slot { position: relative; width: min(100%, 64rem); aspect-ratio: 16 / 9; margin: clamp(1.5rem, 5vh, 3.5rem) 0 1.5rem; }
+.vibe-embed { position: absolute; inset: 0; background: #000; border: 1.5px solid rgba(255,255,255,.55); border-radius: 8px; overflow: hidden; }
+.vibe-embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; }
+.vibe-embed .ph { position: absolute; inset: 0; display: grid; place-items: center; padding: 1rem; text-align: center; color: #999; background: #0b0b0b; }
+/* the expand button in the corner (same icon as "Try live preview"); hover = teal to pink */
+.vibe-expand { position: absolute; right: 12px; top: 12px; z-index: 3; height: 36px; min-width: 36px; padding: 0 8px; display: grid; place-items: center; border: 1.5px solid var(--cyan); border-radius: 999px; background: rgba(0,0,0,.78); color: var(--cyan); font: 500 clamp(.8rem, 1.1vw, 1rem)/1 var(--font); cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
+.vibe-expand svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: square; }
+.vibe-expand:hover, .vibe-expand:focus-visible { background: var(--pink); border-color: var(--pink); color: #000; outline: none; }
+.vibe-expand__x { display: none; padding: 0 .5em; }
+/* expanded: a big window over the page (margins around it: change 7vh 6vw) */
+.vibe-embed.is-open { position: fixed; inset: 7vh 6vw; z-index: 61; border-radius: 12px; }
+.vibe-embed.is-open .vibe-expand svg { display: none; }
+.vibe-embed.is-open .vibe-expand__x { display: block; }
+.vibe-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.82); backdrop-filter: blur(6px); animation: vibeFade .25s ease-out; }
+@keyframes vibeFade { from { opacity: 0; } to { opacity: 1; } }
