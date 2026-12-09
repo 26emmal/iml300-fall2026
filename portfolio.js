@@ -28,21 +28,121 @@
   /* ------------------------------ HOME ------------------------------ */
   function homePage() {
     const folders = FOLDERS.map(f => `
-      <a class="folder" href="${esc(f.href)}" aria-label="${esc(f.label)}">
+      <a class="folder" href="${esc(f.href)}" aria-label="${esc(f.label)}" draggable="false">
         <span class="folder__back"></span>
         <span class="folder__papers" aria-hidden="true">${(f.papers || []).slice(0, 3).map(p => `<span class="paper">${img(p)}</span>`).join("")}</span>
         <span class="folder__front"></span><span class="folder__label">${esc(f.label)}</span>
       </a>`).join("");
+    // The little window below the first screen. Its text: SITE.windowText in portfolio-data.js (falls back to ABOUT.text). Title bar text: SITE.windowTitle.
+    const wText = SITE.windowText || ABOUT.text || "";
+    // The small hint under the top banner (text: SITE.dragHint in portfolio-data.js; "" = no hint). It fades out for good once a folder has been dragged.
+    const hint = folderDragged ? "" : (SITE.dragHint ?? "\u2727 drag the folders around \u2727");
     app.innerHTML = `
-      <section class="home page">
-        <header><p class="kicker">${esc(SITE.kicker)}</p>${ascii()}</header>
-        <div class="home__main">
-          <h1 class="name" id="name">${esc(SITE.name)}</h1>
-          <nav class="folders" aria-label="Portfolio sections">${folders}</nav>
+      <section class="home page" id="home">
+        <div class="hero" id="hero">
+          <header id="home-head"><p class="kicker">${esc(SITE.kicker)}</p>${ascii()}${hint ? `<div class="drag-hint" id="drag-hint" aria-hidden="true">${esc(hint)}</div>` : ""}</header>
+          <div class="home__main">
+            <h1 class="name" id="name">${esc(SITE.name)}</h1>
+            <nav class="folders" aria-label="Portfolio sections">${folders}</nav>
+          </div>
+          <button type="button" class="scroll-cue" id="scroll-cue" aria-label="Scroll down"><svg viewBox="0 0 30 9" aria-hidden="true"><path d="M0 0h6v3H0zM24 0h6v3h-6zM6 3h6v3H6zM18 3h6v3h-6zM12 6h6v3h-6z"/></svg></button>
         </div>
+        <div class="home__below">
+          <aside class="win" aria-label="About this site">
+            <div class="win__bar"><span class="win__title">${esc(SITE.windowTitle || "about_this_site.txt")}</span><span class="win__btns" aria-hidden="true"><i>&#8211;</i><i>&#9633;</i><i>&#10005;</i></span></div>
+            <div class="win__body">${ABOUT.intro ? `<p class="win__intro">${esc(ABOUT.intro)}</p>` : ""}<div class="win__text">${paragraphs(wText)}</div></div>
+          </aside>
+        </div>
+        <footer class="home__foot">${ascii()}</footer>   <!-- the same scrolling banner as the top, closing the page -->
       </section>`;
+    const home = document.getElementById("home"), hero = document.getElementById("hero"), head = document.getElementById("home-head");
+    document.getElementById("scroll-cue").addEventListener("click", () => app.querySelector(".home__below").scrollIntoView({ behavior: reduced ? "auto" : "smooth" }));   // the floating arrow
     setupBuzz(document.getElementById("name"));
-    setupBackground();   // <<< BACKGROUND: pixel starfield (home page only). To turn it off, put // at the start of this line. >>>
+    setupBackground(home);   // <<< BACKGROUND: pixel starfield (home page only). To turn it off, put // at the start of this line. >>>
+    setupFolderDrag(hero, head);   // <<< DRAGGABLE FOLDERS. To turn it off, put // at the start of this line. >>>
+    setupWindowDrag(app.querySelector(".home__below"));   // <<< DRAGGABLE WINDOW. To turn it off, put // at the start of this line. >>>
+  }
+
+  /* ====================================================================================================
+     DRAGGABLE WINDOW (home page): grab the pink title bar and move the little window around.
+     It can only go anywhere inside the part BELOW the first screen (the star section), never up over the name and folders.
+     TO TURN IT OFF: put // in front of the  setupWindowDrag(...);  line in homePage() above.
+     ==================================================================================================== */
+  function setupWindowDrag(below) {
+    const win = below && below.querySelector(".win"), bar = win && win.querySelector(".win__bar");
+    if (!win) return;
+    const MARGIN = 14;                                      // how close to the edges the window may get (px); 14 leaves room for its pink shadow
+    const docPos = el => { let x = 0, y = 0; for (let e = el; e; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; } return { x, y }; };
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const bounds = () => {
+      const n = docPos(win), b = docPos(below);
+      return { minX: MARGIN - n.x, maxX: document.documentElement.clientWidth - MARGIN - n.x - win.offsetWidth,
+               minY: b.y + MARGIN - n.y, maxY: b.y + below.offsetHeight - MARGIN - n.y - win.offsetHeight };
+    };
+    let off = { x: 0, y: 0 }, st = null;
+    const place = () => { win.style.translate = `${off.x}px ${off.y}px`; };
+    bar.addEventListener("pointerdown", e => {
+      if (e.button !== 0) return;
+      st = { sx: e.clientX, sy: e.clientY, ox: off.x, oy: off.y, b: bounds() };
+      win.classList.add("is-dragging"); bar.setPointerCapture(e.pointerId);
+    });
+    bar.addEventListener("pointermove", e => {
+      if (!st) return;
+      off.x = clamp(st.ox + e.clientX - st.sx, st.b.minX, st.b.maxX); off.y = clamp(st.oy + e.clientY - st.sy, st.b.minY, st.b.maxY); place();
+    });
+    const end = () => { st = null; win.classList.remove("is-dragging"); };
+    bar.addEventListener("pointerup", end); bar.addEventListener("pointercancel", end);
+    const onResize = () => { const b = bounds(); off.x = clamp(off.x, b.minX, b.maxX); off.y = clamp(off.y, b.minY, b.maxY); place(); };
+    window.addEventListener("resize", onResize);
+    const prev = cleanup; cleanup = () => { prev(); window.removeEventListener("resize", onResize); };
+  }
+
+  /* ====================================================================================================
+     DRAGGABLE FOLDERS (home page)
+     Drag a folder anywhere on the FIRST SCREEN: below the scrolling banner, inside the window edges, above the fold.
+     A short press-and-release (no real movement) is still a normal click that opens the section.
+     Mouse and pen only: on touch screens the folders stay put so scrolling and tapping keep working.
+     TO TURN IT OFF: put // in front of the  setupFolderDrag(hero, head);  line in homePage() above.
+     ==================================================================================================== */
+  // Where each folder was left, kept while the site is open (the home page is rebuilt every time you come back to it). A page reload starts fresh.
+  const savedFolderOffs = [], folderZs = []; let folderZ = 10, folderDragged = false;
+  function setupFolderDrag(hero, head) {
+    const els = [...app.querySelectorAll(".folder")];
+    while (savedFolderOffs.length < els.length) savedFolderOffs.push({ x: 0, y: 0 });
+    const offs = savedFolderOffs;
+    const MARGIN = 6, THRESH = 6, CUE = 44;                           // MARGIN = how close to the edges a folder may get (px), THRESH = how far you must move before it counts as a drag
+    let justDragged = false;
+    const docPos = el => { let x = 0, y = 0; for (let e = el; e; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; } return { x, y }; };   // layout position (ignores hover tilt + our own move)
+    const bounds = el => {
+      const n = docPos(el), h = docPos(head), r = docPos(hero), w = el.offsetWidth, ht = el.offsetHeight;
+      return { minX: MARGIN - n.x, maxX: document.documentElement.clientWidth - MARGIN - n.x - w,
+               minY: h.y + head.offsetHeight + MARGIN - n.y, maxY: r.y + hero.offsetHeight - CUE - n.y - ht };   // CUE keeps folders clear of the scroll arrow at the bottom
+    };
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const place = (el, i) => { el.style.translate = `${offs[i].x}px ${offs[i].y}px`; };
+    els.forEach((el, i) => {
+      let st = null;
+      el.addEventListener("pointerdown", e => {
+        if (e.button !== 0 || e.pointerType === "touch") return;
+        st = { sx: e.clientX, sy: e.clientY, ox: offs[i].x, oy: offs[i].y, b: bounds(el), drag: false };
+        el.setPointerCapture(e.pointerId);
+      });
+      el.addEventListener("pointermove", e => {
+        if (!st) return;
+        const dx = e.clientX - st.sx, dy = e.clientY - st.sy;
+        if (!st.drag) { if (Math.hypot(dx, dy) < THRESH) return; st.drag = true; el.classList.add("is-dragging"); el.style.zIndex = folderZs[i] = ++folderZ; folderDragged = true; const h = document.getElementById("drag-hint"); if (h) h.classList.add("is-gone"); }
+        offs[i].x = clamp(st.ox + dx, st.b.minX, st.b.maxX); offs[i].y = clamp(st.oy + dy, st.b.minY, st.b.maxY);
+        place(el, i);
+      });
+      const end = () => { if (!st) return; if (st.drag) { justDragged = true; setTimeout(() => { justDragged = false; }, 60); } el.classList.remove("is-dragging"); st = null; };
+      el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end);
+      el.addEventListener("click", e => { if (justDragged) e.preventDefault(); }, true);   // dropping a folder must not open it
+    });
+    const onResize = () => els.forEach((el, k) => { const b = bounds(el); offs[k].x = clamp(offs[k].x, b.minX, b.maxX); offs[k].y = clamp(offs[k].y, b.minY, b.maxY); place(el, k); });
+    window.addEventListener("resize", onResize);
+    els.forEach((el, k) => { if (folderZs[k]) el.style.zIndex = folderZs[k]; });
+    onResize();   // put the folders back where they were left (and keep them inside the screen if the window changed size)
+    const prev = cleanup; cleanup = () => { prev(); window.removeEventListener("resize", onResize); };
   }
 
   /* ====================================================================================================
@@ -56,41 +156,49 @@
      ==================================================================================================== */
   const BG = {
     stars: true,                 // the pixel starfield (tiny squares drifting very slowly). false = off
-    starDensity: 9000,           // ONE star per this many square px of screen. SMALLER number = MORE stars (try 5000 for lots, 20000 for few)
-    starDrift: [3, 9],           // how slowly the stars float upward, px per second [slowest, fastest]
-    starAlpha: [0.25, 0.7],      // how bright the stars are [dimmest, brightest]. They do NOT blink, each star keeps its own brightness
+    starDensity: 7500,           // ONE star per this many square px of page. SMALLER number = MORE stars (try 5000 for lots, 20000 for few)
+    starDrift: [6, 18],          // how fast the stars float upward, px per second [slowest, fastest]
+    starAlpha: [0.45, 1],         // how bright the stars are [dimmest, brightest]. They do NOT blink, each star keeps its own brightness
     starSizes: [3, 3, 3, 6],     // possible square sizes in px (a longer list of 3s = mostly tiny stars)
     starColors: ["#5fe3ff", "#5fe3ff", "#ff5cc0", "#ffffff"],   // star colors (teal, pink, white)
     plusChance: 0.1,             // how many stars are little "+" shapes instead of squares (0.1 = 10%)
+    // --- the TEASER: the stars cover the whole page, but fade in toward the bottom of the first screen so they hint that there is more below ---
+    fadeFrom: 0.72,              // stars start to appear this far down the first screen (0.72 = about three quarters down: just the very bottom). Bigger = they start later
+    fadeFullBy: 0.3,             // stars are at full brightness this far BELOW the fold (as a fraction of the screen height)
+    fadeCurve: 1.2,              // how gently they fade in. Bigger = fainter at the bottom of the first screen. 1 = linear, 2.2 = very subtle
   };
-  function setupBackground() {
-    if (!BG.stars) return;
-    // --- the starfield: a full-screen canvas BEHIND the page. Each star snaps to a 3px grid so it stays crisp and pixel-like.
+  function setupBackground(home) {
+    if (!BG.stars || !home) return;
+    // --- the starfield: one canvas behind the whole home page (see .bg-stars in portfolio.css). Each star snaps to a 3px grid so it stays crisp and pixel-like.
     const cv = document.createElement("canvas"), c = cv.getContext("2d");
-    cv.className = "bg-stars"; cv.setAttribute("aria-hidden", "true"); document.body.appendChild(cv);
+    cv.className = "bg-stars"; cv.setAttribute("aria-hidden", "true"); home.appendChild(cv);
     const rnd = (a, b) => a + Math.random() * (b - a), pick = arr => arr[Math.floor(Math.random() * arr.length)];
-    let stars = [], raf = 0, last = 0;
+    let stars = [], raf = 0, last = 0, fold = 0;
+    // brightness multiplier by height on the page: 0 near the top, a faint tease at the bottom of the first screen (the "fold"), full below it
+    const fadeAt = y => { const from = fold * BG.fadeFrom, to = fold + innerHeight * BG.fadeFullBy, t = Math.min(1, Math.max(0, (y - from) / (to - from))); return Math.pow(t, BG.fadeCurve); };
     const make = () => {
-      cv.width = innerWidth; cv.height = innerHeight;
-      stars = Array.from({ length: Math.round(innerWidth * innerHeight / BG.starDensity) }, () => ({
+      const r = cv.getBoundingClientRect(); cv.width = Math.max(1, Math.round(r.width)); cv.height = Math.max(1, Math.round(r.height)); fold = innerHeight;
+      stars = Array.from({ length: Math.round(cv.width * cv.height / BG.starDensity) }, () => ({
         x: rnd(0, cv.width), y: rnd(0, cv.height), s: pick(BG.starSizes), color: pick(BG.starColors),
-        a: Math.round(rnd(...BG.starAlpha) * 4) / 4,       // brightness in a few hard steps (matches the pixel look)
+        a: rnd(...BG.starAlpha),
         vy: -rnd(...BG.starDrift), plus: Math.random() < BG.plusChance }));
     };
     const draw = dt => {
       c.clearRect(0, 0, cv.width, cv.height);
       for (const s of stars) {
         s.y += s.vy * dt; if (s.y < -12) { s.y = cv.height + 12; s.x = rnd(0, cv.width); }   // drifts up, re-enters at the bottom
+        const al = Math.round(s.a * fadeAt(s.y) * 8) / 8; if (al <= 0) continue;            // brightness in a few hard steps (matches the pixel look)
         const x = Math.round(s.x / 3) * 3, y = Math.round(s.y / 3) * 3;
-        c.globalAlpha = s.a; c.fillStyle = s.color;
+        c.globalAlpha = al; c.fillStyle = s.color;
         if (s.plus) { c.fillRect(x, y - 3, 3, 3); c.fillRect(x - 3, y, 3, 3); c.fillRect(x, y, 3, 3); c.fillRect(x + 3, y, 3, 3); c.fillRect(x, y + 3, 3, 3); }
         else c.fillRect(x, y, s.s, s.s);
       }
     };
     const tick = now => { const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now; draw(dt); raf = requestAnimationFrame(tick); };
     make(); window.addEventListener("resize", make);
+    const ro = window.ResizeObserver ? new ResizeObserver(make) : null; if (ro) ro.observe(home);   // the page below the fold changes height on resize
     if (reduced) draw(0); else raf = requestAnimationFrame(tick);   // reduced-motion setting: stars just sit still
-    const prev = cleanup; cleanup = () => { prev(); cancelAnimationFrame(raf); window.removeEventListener("resize", make); cv.remove(); };
+    const prev = cleanup; cleanup = () => { prev(); cancelAnimationFrame(raf); window.removeEventListener("resize", make); if (ro) ro.disconnect(); cv.remove(); };
   }
 
   // The name's hover effect: (1) a smooth "tremble" (an SVG noise filter that slides past the letters, defined in index.html),

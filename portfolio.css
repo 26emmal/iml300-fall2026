@@ -114,11 +114,12 @@ img { display: block; }
 .pill-row { display: flex; flex-wrap: wrap; gap: .75rem; }
 
 /* ===================== HOME ===================== */
-.home { min-height: calc(100vh - 2 * var(--pad-y)); display: flex; flex-direction: column; }
+.home { position: relative; }
+.hero { position: relative; min-height: calc(100vh - 2 * var(--pad-y)); display: flex; flex-direction: column; }   /* the first screen: banner, name, folders */
 .kicker { margin: 0; color: var(--cyan); font-weight: 800; font-size: clamp(2rem, 4vw, 3.4rem); letter-spacing: .04em; line-height: 1.1; filter: url(#pixelate); }   /* bold + pixel mosaic (see the "pixelate" filter in index.html) */
 .home .kicker { text-align: center; }   /* PORTFOLIO centered at the top */
 .home .ascii { font-size: clamp(1.3rem, 2.3vw, 2.1rem); }
-.home__main { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: clamp(.5rem, 2vh, 1.5rem); padding-bottom: 2vh; }
+.home__main { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: clamp(.5rem, 2vh, 1.5rem); padding-top: 0; padding-bottom: clamp(1rem, 4vh, 3rem); }   /* padding-bottom lifts the name + folders: bigger = higher */
 .name { margin: 0; text-align: center; color: var(--pink); font-family: var(--font-name); font-weight: var(--name-weight); line-height: .95; letter-spacing: var(--name-tracking); cursor: default; user-select: none; white-space: nowrap;
   font-size: clamp(3rem, calc(min(23vw, 30vh) * var(--name-scale)), 60rem); }
 .name.is-buzzing { filter: url(#buzz); }    /* the hover "tremble" (animated in portfolio.js) */
@@ -138,7 +139,7 @@ img { display: block; }
    ---- 2) STARFIELD: drawn by portfolio.js. To turn it off, comment out  setupBackground();  in portfolio.js (the .bg-stars rule can stay). ----
    ==================================================================================================== */
 /* the stars: a canvas made by portfolio.js (home page only), sitting behind everything */
-/*.bg-stars { position: fixed; left: 0; top: 0; width: 100%; height: 100%; z-index: -2; pointer-events: none; image-rendering: pixelated; }
+.bg-stars { position: absolute; left: calc(-1 * var(--pad-x)); top: calc(-1 * var(--pad-y)); width: calc(100% + 2 * var(--pad-x)); height: calc(100% + var(--pad-y)); z-index: -2; pointer-events: none; image-rendering: pixelated; }   /* covers the WHOLE home page: the first screen AND the part below it (see setupBackground in portfolio.js) */
 /* the soft glows: faint PINK in the top-right corner and faint TEAL in the bottom-left, fading out in hard steps and made of tiny dots.
    COLORS: change the two --bg-... numbers (r, g, b).  STRENGTH: change the .20 and .16 (the first number in each gradient). SIZE: change the 60vmax. */
 body::before { content: ""; position: fixed; left: 0; top: 0; width: 100%; height: 100%; z-index: -3; pointer-events: none;
@@ -152,7 +153,7 @@ body::before { content: ""; position: fixed; left: 0; top: 0; width: 100%; heigh
 /* ================= END BACKGROUND ================= */
 
 /* folders */
-.folders { display: flex; justify-content: center; align-items: flex-end; gap: clamp(1.25rem, 4vw, 4.5rem); padding-top: clamp(4rem, 14vh, 9rem); }
+.folders { display: flex; justify-content: center; align-items: flex-end; gap: clamp(1.25rem, 4vw, 4.5rem); padding-top: clamp(1.5rem, 5.5vh, 4rem); }   /* gap between the name and the folders (was 4rem, 14vh, 9rem) */
 .folder { --fw: clamp(150px, min(25vw, 33vh), 330px); position: relative; display: block; width: var(--fw); height: calc(var(--fw) * .74);
   color: #052630; text-decoration: none; transform-origin: 50% 100%; outline: none;
   transition: transform .4s cubic-bezier(.3, .8, .3, 1); }                         /* going back down: no overshoot (an overshoot made a white edge peek out) */
@@ -177,6 +178,9 @@ body::before { content: ""; position: fixed; left: 0; top: 0; width: 100%; heigh
 .folder:hover .paper, .folder:focus-visible .paper { transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(1); transition-timing-function: cubic-bezier(.2, .9, .3, 1.2); }
 /* the pink hover glow around a folder is the pixel ring (.folder::before, see PIXEL GLOW) */
 .folder:focus-visible .folder__front { outline: 3px solid #fff; }
+/* the folders can be dragged around the first screen (see setupFolderDrag in portfolio.js) */
+.folder { cursor: grab; user-select: none; -webkit-user-select: none; -webkit-user-drag: none; }
+.folder.is-dragging { cursor: grabbing; }
 
 /* ===================== PROJECTS (scrolling thumbnails) ===================== */
 .projects { min-height: calc(100vh - 2 * var(--pad-y)); display: flex; flex-direction: column; gap: .4rem; }
@@ -356,3 +360,42 @@ body::before { content: ""; position: fixed; left: 0; top: 0; width: 100%; heigh
 .vibe-embed.is-open .vibe-expand__x { display: block; }
 .vibe-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.82); backdrop-filter: blur(6px); animation: vibeFade .25s ease-out; }
 @keyframes vibeFade { from { opacity: 0; } to { opacity: 1; } }
+
+/* ===================== HOME: the part below the first screen (star background + the little window) ===================== */
+.home__below { min-height: 100vh; display: grid; place-items: center; padding: clamp(3rem, 12vh, 8rem) 0 clamp(2rem, 8vh, 5rem); }
+.home__below { min-height: calc(100vh - 4rem); }   /* a little shorter than a full screen so the bottom banner is in view when you reach the end */
+.home__foot { margin-bottom: -4.5rem; padding-bottom: 1rem; }   /* the bottom banner: smaller padding-bottom = closer to the bottom edge of the screen */
+.home__foot .ascii { line-height: 1; }
+.win { width: min(100%, 44rem); background: #000; border: 2px solid #fff; box-shadow: 8px 8px 0 rgba(240,57,157,.35); }   /* the hard pink shadow is optional: delete the box-shadow for a flat window */
+.win__bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .35rem .5rem .35rem .85rem; background: var(--pink); color: #000; border-bottom: 2px solid #fff; font: 700 clamp(.9rem, 1.2vw, 1.1rem)/1.2 var(--font); letter-spacing: .02em; }
+.win__bar { cursor: grab; user-select: none; -webkit-user-select: none; touch-action: none; }   /* the title bar is the drag handle (see setupWindowDrag in portfolio.js) */
+.win.is-dragging .win__bar { cursor: grabbing; }
+.win__btns { display: flex; gap: .3rem; flex: none; }
+.win__btns i { width: 1.5em; height: 1.5em; display: grid; place-items: center; background: #000; border: 2px solid #fff; color: #fff; font-style: normal; font-size: .75em; line-height: 1; }
+.win__body { padding: clamp(1.1rem, 2.2vw, 1.8rem); }
+.win__intro { margin: 0 0 .6em; color: var(--pink); font-family: var(--font-name); font-weight: 700; font-size: clamp(1.15rem, 1.9vw, 1.6rem); line-height: 1.15; }
+.win__text p { margin: 0 0 .9em; font-size: clamp(1rem, 1.35vw, 1.2rem); line-height: 1.6; }
+.win__text p:last-child { margin-bottom: 0; }
+
+/* ===================== HOME: "scroll down" teaser (pink glow at the bottom of the first screen + floating arrow) ===================== */
+/* The glow: a soft pink pixel haze centred exactly on the arrow (the stars fade in at the same spot, see BG in portfolio.js).
+   SIZE: width 92vh / height 66vh below (make the two closer for a rounder glow). STRENGTH: the 0.30 in the first stop of the gradient (the other stops fade from it). */
+.hero::after { content: ""; position: absolute; left: 50%; top: calc(100% - var(--cue-bottom) - 22px); width: 92vh; height: 66vh; transform: translate(-50%, -50%); z-index: -1; pointer-events: none;   /* centred exactly on the arrow */
+  background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(255,70,170,0.279) 0.0% 8.3%, rgba(255,70,170,0.239) 8.3% 16.7%, rgba(255,70,170,0.202) 16.7% 25.0%, rgba(255,70,170,0.167) 25.0% 33.3%, rgba(255,70,170,0.135) 33.3% 41.7%, rgba(255,70,170,0.106) 41.7% 50.0%, rgba(255,70,170,0.080) 50.0% 58.3%, rgba(255,70,170,0.057) 58.3% 66.7%, rgba(255,70,170,0.037) 66.7% 75.0%, rgba(255,70,170,0.021) 75.0% 83.3%, rgba(255,70,170,0.009) 83.3% 91.7%, rgba(255,70,170,0.001) 91.7% 100.0%, transparent 100%);
+  -webkit-mask-image: conic-gradient(from 90deg at 2px 2px, #000 25%, transparent 0), conic-gradient(from 90deg at 2px 2px, rgba(0,0,0,.8) 25%, transparent 0);
+          mask-image: conic-gradient(from 90deg at 2px 2px, #000 25%, transparent 0), conic-gradient(from 90deg at 2px 2px, rgba(0,0,0,.8) 25%, transparent 0);
+  -webkit-mask-size: 4px 4px, 6px 6px; mask-size: 4px 4px, 6px 6px; -webkit-mask-position: 0 0, 1px 3px; mask-position: 0 0, 1px 3px; }
+/* the little floating pixel arrow (a button: clicking it scrolls down). Size: the width/height on .scroll-cue svg (keep about 10 : 3). Lower/higher: change --cue-bottom above (more negative = lower). Bob distance: the translateY numbers in cueFloat. Speed: change 2.4s. Remove it: delete the scroll-cue button in homePage() in portfolio.js. */
+.hero { --cue-bottom: -.6rem; }   /* how far the arrow sits below the first screen; the pink glow follows it */
+.scroll-cue { position: absolute; left: 50%; bottom: var(--cue-bottom); width: 56px; height: 44px; margin-left: -28px; padding: 0; display: grid; place-items: center; border: 0; background: transparent; color: var(--pink); opacity: .9; cursor: pointer; transition: color .2s, opacity .2s; }
+.scroll-cue svg { width: 30px; height: 9px; fill: currentColor; shape-rendering: crispEdges; animation: cueFloat 2.4s ease-in-out infinite; }
+.scroll-cue:hover, .scroll-cue:focus-visible { color: var(--pink-hot); opacity: 1; outline: none; }   /* hover: brighter pink */
+@keyframes cueFloat { 0%, 100% { transform: translateY(-4px); } 50% { transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { .scroll-cue svg { animation: none; } }
+
+/* ===================== HOME: tiny "drag the folders" hint under the top banner ===================== */
+/* It sits just under the banner without moving anything, and fades away for good after the first drag. Text: SITE.dragHint in portfolio-data.js.
+   Fainter / stronger: change opacity .55. Bigger: change the font-size. */
+.hero > header { position: relative; }
+.drag-hint { position: absolute; left: 0; right: 0; top: 100%; margin-top: .2rem; text-align: center; pointer-events: none; color: var(--cyan); opacity: .55; font: 500 clamp(.8rem, 1.05vw, .95rem)/1.2 var(--font); letter-spacing: .08em; transition: opacity .7s ease; }
+.drag-hint.is-gone { opacity: 0; }

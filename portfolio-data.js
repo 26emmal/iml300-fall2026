@@ -10,6 +10,10 @@ const SITE = {
   name: "EMMA LI",              // big pink name
   // The scrolling line of sparkles/stars. Any keyboard symbols work; it repeats automatically.
   ascii: "°.⋆ ა ɞ ⋆.˚ ✧ ˖ ✦ ·˚ ⋆｡° ✩ ₊˚ ⊹ ♡ ",
+  // The little window below the first screen on the home page. Title bar text, then the text inside (\n\n = new paragraph). The pink line in it is ABOUT.intro.
+  dragHint: "\u2727 drag the folders around \u2727",   // tiny hint under the top banner on the home page; it fades out after the first drag. "" = no hint
+  windowTitle: "about_this_site.txt",
+  windowText: "This portfolio is a collection of digital projects I made over the Fall 2026 semester for my IML 300 Creative Web Programming class, including three web projects and five p5.js exercises.\n\nAesthetically, my main inspirations are hyperpop music, y2k styles such as frutiger metro, maximalist websites from the early 2000s, and fandom culture. I kept a consistent visual language throughout, incorporating emoticons and early-internet aesthetics, and pairing neon colors with black.",
 };
 
 // THE THREE FOLDERS ON THE HOME SCREEN.
